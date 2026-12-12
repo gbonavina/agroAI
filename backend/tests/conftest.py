@@ -1,0 +1,67 @@
+import asyncio
+from collections.abc import AsyncIterator
+
+import pytest
+import pytest_asyncio
+from httpx import ASGITransport, AsyncClient
+from sqlalchemy import text
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import NullPool
+
+from app.core.config import settings
+from app.core.database import get_db
+from app.main import app
+from app.models import Base
+
+DEV_URL = make_url(settings.database_url)
+TEST_URL = DEV_URL.set(database=f"{DEV_URL.database}_test")
+
+
+async def _prepare_database() -> None:
+    """Cria o banco de teste, se preciso, e recria as tabelas nele."""
+    admin = create_async_engine(DEV_URL, isolation_level="AUTOCOMMIT", poolclass=NullPool)
+    async with admin.connect() as conn:
+        exists = await conn.scalar(
+            text("SELECT 1 FROM pg_database WHERE datname = :name"), {"name": TEST_URL.database}
+        )
+        if not exists:
+            await conn.execute(text(f'CREATE DATABASE "{TEST_URL.database}"'))
+
+    engine = create_async_engine(TEST_URL, poolclass=NullPool)
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.drop_all)
+        await conn.run_sync(Base.metadata.create_all)
+
+
+@pytest.fixture(scope="session")
+def database_url() -> URL:
+    asyncio.run(_prepare_database())
+    return TEST_URL
+
+
+@pytest_asyncio.fixture
+async def db_session(database_url: URL) -> AsyncIterator[AsyncSession]:
+    """Sessão cujos commits são desfeitos ao fim de cada teste."""
+    engine = create_async_engine(database_url, poolclass=NullPool)
+    async with engine.connect() as conn:
+        transaction = await conn.begin()
+        session_factory = async_sessionmaker(
+            conn, expire_on_commit=False, join_transaction_mode="create_savepoint"
+        )
+        async with session_factory() as session:
+            yield session
+        await transaction.rollback()
+
+
+@pytest_asyncio.fixture
+async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
+    async def override_get_db() -> AsyncIterator[AsyncSession]:
+        yield db_session
+
+    app.dependency_overrides[get_db] = override_get_db
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
+            yield ac
+    finally:
+        app.dependency_overrides.pop(get_db, None)
