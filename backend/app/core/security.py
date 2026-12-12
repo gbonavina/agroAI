@@ -3,6 +3,7 @@ import jwt
 
 from datetime import datetime, timezone, timedelta
 from app.core.config import settings
+from app.services.exceptions import ExpiredSignature, InvalidToken
 
 password_hash = PasswordHash.recommended()  
 
@@ -29,3 +30,16 @@ def create_refresh_token(user_id: int) -> str:
     }
 
     return jwt.encode(payload_dict, settings.secret_key, algorithm=settings.jwt_algorithm)
+
+def decode_token(token: str, expected_type: str) -> dict:
+    try:
+        payload = jwt.decode(token, settings.secret_key, algorithms=[settings.jwt_algorithm])
+    except jwt.ExpiredSignatureError:
+        raise ExpiredSignature()
+    except jwt.InvalidTokenError:
+        raise InvalidToken()
+
+    if payload.get("type") != expected_type:
+        raise InvalidToken()
+
+    return payload
