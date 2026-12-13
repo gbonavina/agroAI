@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import verify_password
 from app.models.user import User
+from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_services import AuthService
 
@@ -80,7 +81,8 @@ async def test_login_service_email_is_case_insensitive(
     response = await client.post(URL, json={"email": EMAIL, "password": PASSWORD})
     assert response.status_code == 201
 
-    tokens = await AuthService(UserRepository(db_session)).login("PRODUTOR@example.com", PASSWORD)
+    service = AuthService(UserRepository(db_session), RefreshTokenRepository(db_session))
+    tokens = await service.login("PRODUTOR@example.com", PASSWORD)
 
     assert tokens.access_token
 

@@ -10,7 +10,7 @@ class InactiveUser(Exception):
 class InvalidToken(Exception):
     pass
 
-class ExpiredSignature(Exception):
+class ExpiredSignature(InvalidToken):
     pass
 
 class WrongTokenType(Exception):

@@ -1,6 +1,9 @@
 from pwdlib import PasswordHash
 import jwt
 
+import hashlib
+import uuid
+
 from datetime import datetime, timezone, timedelta
 from app.core.config import settings
 from app.services.exceptions import ExpiredSignature, InvalidToken
@@ -12,6 +15,9 @@ def hash_password(password: str) -> str:
 
 def verify_password(password: str, hashed: str) -> bool:
     return password_hash.verify(password, hashed)
+
+def hash_token(token: str) -> str:
+    return hashlib.sha256(token.encode()).hexdigest()
 
 def create_access_token(user_id: int) -> str:
     payload_dict = {
@@ -26,7 +32,8 @@ def create_refresh_token(user_id: int) -> str:
     payload_dict = {
         "sub": str(user_id),
         "exp": datetime.now(timezone.utc) + timedelta(settings.refresh_token_expire_days),
-        "type": "refresh"
+        "type": "refresh",
+        "jti": str(uuid.uuid4()),
     }
 
     return jwt.encode(payload_dict, settings.secret_key, algorithm=settings.jwt_algorithm)

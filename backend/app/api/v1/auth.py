@@ -9,12 +9,13 @@ from app.core.database import get_db
 from app.schemas.user import UserCreate, UserRead
 from app.services.exceptions import EmailAlreadyExists, InactiveUser, InvalidCredentials, InvalidToken
 from app.schemas.auth import RefreshRequest, TokenPair
+from app.repositories.refresh_token_repository import RefreshTokenRepository
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 def get_auth_service(db: AsyncSession = Depends(get_db)) -> AuthService:
-    return AuthService(UserRepository(db))
+    return AuthService(UserRepository(db), RefreshTokenRepository(db))
 
 @router.post("/register", response_model=UserRead, status_code=201)
 async def register(data: UserCreate, service: AuthService = Depends(get_auth_service)):
@@ -41,3 +42,10 @@ async def refresh(data: RefreshRequest, service: AuthService = Depends(get_auth_
         return await service.refresh(data.refresh_token)
     except InvalidToken:
         raise HTTPException(status_code=401, headers={"WWW-Authenticate": "Bearer"})
+
+@router.post("/logout", status_code=204)
+async def logout(data: RefreshRequest, service: AuthService = Depends(get_auth_service)):
+    try:
+        return await service.logout(data.refresh_token)
+    except InvalidToken:
+        raise HTTPException(status_code=401, detail="Refresh token invalido")
