@@ -15,3 +15,6 @@ class ExpiredSignature(InvalidToken):
 
 class WrongTokenType(Exception):
     pass
+
+class FarmNotFound(Exception):
+    pass

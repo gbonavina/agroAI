@@ -11,11 +11,9 @@ from app.services.exceptions import EmailAlreadyExists, InactiveUser, InvalidCre
 from app.schemas.auth import RefreshRequest, TokenPair
 from app.repositories.refresh_token_repository import RefreshTokenRepository
 
+from app.api.deps import get_auth_service
+
 router = APIRouter(prefix="/auth", tags=["auth"])
-
-
-def get_auth_service(db: AsyncSession = Depends(get_db)) -> AuthService:
-    return AuthService(UserRepository(db), RefreshTokenRepository(db))
 
 @router.post("/register", response_model=UserRead, status_code=201)
 async def register(data: UserCreate, service: AuthService = Depends(get_auth_service)):
