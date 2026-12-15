@@ -1,7 +1,7 @@
-from geoalchemy2 import Geometry, WKBElement
+from geoalchemy2 import Geography, Geometry, WKBElement
 
-from sqlalchemy import ForeignKey, String, func, DateTime
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy import ForeignKey, String, func, DateTime, cast
+from sqlalchemy.orm import Mapped, mapped_column, column_property
 
 from app.models.base import Base
 from datetime import datetime
@@ -16,3 +16,7 @@ class Field(Base):
     geom: Mapped[WKBElement] = mapped_column(Geometry(geometry_type="POLYGON", srid=4326))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True),server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    area_ha: Mapped[float] = column_property(
+        func.ST_Area(cast(geom, Geography)) / 10000
+    )

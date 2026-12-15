@@ -27,6 +27,7 @@ class FieldRead(BaseModel):
     geometry: GeoJSONPolygon = Field(validation_alias=AliasChoices("geom", "geometry"))
     created_at: datetime
     updated_at: datetime
+    area_ha: float
 
     @field_validator("geometry", mode="before")
     @classmethod

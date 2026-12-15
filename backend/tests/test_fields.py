@@ -44,6 +44,13 @@ SQUARE_WITH_HOLE = {
 }
 FIELD = {"name": "Talhão 1", "geometry": SQUARE}
 
+# Áreas geodésicas (elipsoide WGS84) dos polígonos acima, em hectares.
+# Conferência à mão: 0,01° em -12,5° de latitude dá ~1086,8 m x 1106,3 m = ~120,23 ha;
+# o furo ocupa 0,6 x 0,6 do quadrado e o triângulo é metade de um quadrado igual.
+SQUARE_HA = 120.228
+SQUARE_WITH_HOLE_HA = 76.946
+TRIANGLE_HA = 60.124
+
 
 def auth(user: User) -> dict[str, str]:
     return {"Authorization": f"Bearer {create_access_token(user.id)}"}
@@ -160,7 +167,9 @@ async def test_create_returns_and_stores_field(
 
     assert response.status_code == 201
     body = response.json()
-    assert body.keys() == {"id", "farm_id", "name", "geometry", "created_at", "updated_at"}
+    assert body.keys() == {
+        "id", "farm_id", "name", "geometry", "created_at", "updated_at", "area_ha"
+    }
     assert (body["farm_id"], body["name"], body["geometry"]) == (farm_id, "Talhão 1", SQUARE)
     assert datetime.fromisoformat(body["created_at"]).tzinfo is not None
     assert await get_stored(db_session, body["id"]) == {
@@ -309,6 +318,34 @@ async def test_create_with_invalid_geometry_returns_422(
     assert await count_fields(db_session) == 0
 
 
+@pytest.mark.parametrize(
+    ("geometry", "expected_ha"),
+    [
+        pytest.param(SQUARE, SQUARE_HA, id="quadrado"),
+        pytest.param(SQUARE_WITH_HOLE, SQUARE_WITH_HOLE_HA, id="quadrado-com-furo"),
+        pytest.param(TRIANGLE, TRIANGLE_HA, id="triangulo"),
+    ],
+)
+async def test_create_returns_area_in_hectares(
+    client: AsyncClient,
+    headers: dict[str, str],
+    farm_id: int,
+    geometry: dict[str, Any],
+    expected_ha: float,
+):
+    field = await create_field(client, headers, farm_id, geometry=geometry)
+
+    assert field["area_ha"] == pytest.approx(expected_ha, abs=0.01)
+
+
+async def test_create_ignores_area_from_body(
+    client: AsyncClient, headers: dict[str, str], farm_id: int
+):
+    field = await create_field(client, headers, farm_id, area_ha=9999)
+
+    assert field["area_ha"] == pytest.approx(SQUARE_HA, abs=0.01)
+
+
 # --- GET /farms/{farm_id}/fields ---
 
 
@@ -351,6 +388,21 @@ async def test_list_paginates_in_creation_order(
         body = response.json()
         assert [field["id"] for field in body["items"]] == expected
         assert (body["total"], body["limit"], body["offset"]) == (5, 2, offset)
+
+
+async def test_list_returns_area_of_each_field(
+    client: AsyncClient, headers: dict[str, str], farm_id: int
+):
+    await create_field(client, headers, farm_id, geometry=SQUARE)
+    await create_field(client, headers, farm_id, name="Talhão 2", geometry=TRIANGLE)
+
+    response = await client.get(fields_url(farm_id), headers=headers)
+
+    assert response.status_code == 200
+    assert [field["area_ha"] for field in response.json()["items"]] == [
+        pytest.approx(SQUARE_HA, abs=0.01),
+        pytest.approx(TRIANGLE_HA, abs=0.01),
+    ]
 
 
 @pytest.mark.parametrize("limit", [1, 100])
@@ -427,6 +479,45 @@ async def test_patch_changes_only_sent_fields(
         "farm_id": farm_id,
         "srid": 4326,
     }
+
+
+async def test_patch_geometry_recalculates_area(
+    client: AsyncClient, headers: dict[str, str], farm_id: int
+):
+    field = await create_field(client, headers, farm_id)
+
+    response = await client.patch(
+        field_url(farm_id, field["id"]), json={"geometry": TRIANGLE}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["area_ha"] == pytest.approx(TRIANGLE_HA, abs=0.01)
+    get = await client.get(field_url(farm_id, field["id"]), headers=headers)
+    assert get.json()["area_ha"] == pytest.approx(TRIANGLE_HA, abs=0.01)
+
+
+async def test_patch_name_keeps_area(client: AsyncClient, headers: dict[str, str], farm_id: int):
+    field = await create_field(client, headers, farm_id)
+
+    response = await client.patch(
+        field_url(farm_id, field["id"]), json={"name": "Talhão Novo"}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["area_ha"] == field["area_ha"]
+
+
+async def test_patch_ignores_area_from_body(
+    client: AsyncClient, headers: dict[str, str], farm_id: int
+):
+    field = await create_field(client, headers, farm_id)
+
+    response = await client.patch(
+        field_url(farm_id, field["id"]), json={"area_ha": 1}, headers=headers
+    )
+
+    assert response.status_code == 200
+    assert response.json()["area_ha"] == field["area_ha"]
 
 
 @pytest.mark.parametrize(
