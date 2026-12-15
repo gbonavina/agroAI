@@ -21,3 +21,9 @@ class FarmNotFound(Exception):
 
 class FieldNotFound(Exception):
     pass
+
+class SeasonNotFound(Exception):
+    pass
+
+class InvalidSeasonDates(Exception):
+    pass
