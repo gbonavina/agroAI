@@ -18,3 +18,6 @@ class WrongTokenType(Exception):
 
 class FarmNotFound(Exception):
     pass
+
+class FieldNotFound(Exception):
+    pass

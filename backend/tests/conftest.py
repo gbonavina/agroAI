@@ -30,6 +30,8 @@ async def _prepare_database() -> None:
 
     engine = create_async_engine(TEST_URL, poolclass=NullPool)
     async with engine.begin() as conn:
+        # O tipo geometry dos talhões vem do PostGIS, que precisa existir no banco de teste.
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 

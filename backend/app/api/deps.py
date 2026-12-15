@@ -12,6 +12,9 @@ from app.services.auth_services import AuthService
 from app.repositories.farm_repository import FarmRepository
 from app.services.farm_service import FarmService
 
+from app.repositories.field_repository import FieldRepository
+from app.services.field_service import FieldService
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
 def get_auth_service(db: AsyncSession = Depends(get_db)) -> AuthService:
@@ -41,3 +44,6 @@ async def get_current_user(
 
 def get_farm_service(db: AsyncSession = Depends(get_db)) -> FarmService:
     return FarmService(FarmRepository(db))
+
+def get_field_service(db: AsyncSession = Depends(get_db)) -> FieldService:
+    return FieldService(FieldRepository(db), FarmRepository(db))
