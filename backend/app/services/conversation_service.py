@@ -1,9 +1,15 @@
+from datetime import timedelta
 from typing import Any
 
 from app.models.conversation import TITLE_MAX_LENGTH, Conversation
+from app.models.enum import MessageStatus
 from app.models.message import Message
 from app.repositories.conversation_repository import ConversationRepository
+from app.services.answer_generation import GENERATION_TIMEOUT_SECONDS
 from app.services.exceptions import ConversationNotFound
+
+# Folga sobre o limite da geração: depois disso, ninguém mais vai terminar a resposta.
+ABANDONED_AFTER = timedelta(seconds=GENERATION_TIMEOUT_SECONDS + 60)
 
 
 class ConversationService:
@@ -20,12 +26,17 @@ class ConversationService:
         self, conversation_id: int, user_id: int
     ) -> tuple[Conversation, list[Message]]:
         conversation = await self.get(conversation_id, user_id)
+        await self.conversations.fail_abandoned_answers(conversation.id, ABANDONED_AFTER)
         return conversation, await self.conversations.list_messages(conversation.id)
+
+    async def list_generating_ids(self, conversation_id: int, user_id: int) -> list[int]:
+        conversation = await self.get(conversation_id, user_id)
+        return await self.conversations.list_generating_ids(conversation.id)
 
     async def get_or_start(
         self, conversation_id: int | None, user_id: int, question: str
     ) -> Conversation:
-        """Conversa existente do usuário, ou uma nova, que só é gravada no save_exchange."""
+        """Conversa existente do usuário, ou uma nova, que só é gravada com a primeira pergunta."""
         if conversation_id is not None:
             return await self.get(conversation_id, user_id)
         title = " ".join(question.split())[:TITLE_MAX_LENGTH]
@@ -37,8 +48,18 @@ class ConversationService:
         question: str,
         answer: str,
         sources: list[dict[str, Any]],
-    ) -> Conversation:
-        return await self.conversations.add_exchange(conversation, question, answer, sources)
+    ) -> Message:
+        return await self.conversations.add_exchange(
+            conversation, question, answer, sources, MessageStatus.COMPLETE
+        )
+
+    async def start_exchange(
+        self, conversation: Conversation, question: str, sources: list[dict[str, Any]]
+    ) -> Message:
+        """Grava a pergunta e reserva a resposta, que o AnswerGeneration vai preencher."""
+        return await self.conversations.add_exchange(
+            conversation, question, "", sources, MessageStatus.GENERATING
+        )
 
     async def list(self, user_id: int, limit: int, offset: int) -> tuple[list[Conversation], int]:
         items = await self.conversations.list(user_id, limit, offset)

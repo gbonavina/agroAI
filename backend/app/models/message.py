@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
-from app.models.enum import MessageRole
+from app.models.enum import MessageRole, MessageStatus
 
 
 class Message(Base):
@@ -25,6 +25,18 @@ class Message(Base):
             create_constraint=True,
             name="message_role",
         )
+    )
+    # a resposta é gravada como "generating" e atualizada quando a geração acaba
+    status: Mapped[MessageStatus] = mapped_column(
+        Enum(
+            MessageStatus,
+            native_enum=False,
+            length=20,
+            values_callable=lambda e: [m.value for m in e],
+            create_constraint=True,
+            name="message_status",
+        ),
+        server_default=MessageStatus.COMPLETE.value,
     )
     content: Mapped[str] = mapped_column(Text)
     # cópia das fontes citadas como [n]: continua certa se o acervo for recarregado

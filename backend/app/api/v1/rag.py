@@ -1,22 +1,26 @@
 import json
-import logging
 from collections.abc import AsyncIterator
+from typing import Any
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 
-from app.api.deps import get_conversation_service, get_current_user, get_rag_service
+from app.api.deps import (
+    get_answer_generation,
+    get_conversation_service,
+    get_current_user,
+    get_rag_service,
+)
 from app.core.config import settings
-from app.models.conversation import Conversation
 from app.models.user import User
 from app.schemas.rag import SearchHit, SearchRequest
+from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
-from app.services.rag_service import AnswerStream, RagService
+from app.services.exceptions import AnswerGenerationFailed, AnswerGenerationStopped
+from app.services.rag_service import RagService
 from app.repositories.chunk import SearchResult
 from app.schemas.ask import AskRequest, AskResponse
 
-
-logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/rag", tags=["rag"])
 
@@ -54,10 +58,10 @@ async def ask(
     )
     answer = await rag.ask(body.question, k=settings.rag_top_k, crop=body.crop)
     sources = [to_search_hit(r) for r in answer.sources]
-    conversation = await conversations.save_exchange(
+    message = await conversations.save_exchange(
         conversation, body.question, answer.text, [s.model_dump() for s in sources]
     )
-    return AskResponse(conversation_id=conversation.id, answer=answer.text, sources=sources)
+    return AskResponse(conversation_id=message.conversation_id, answer=answer.text, sources=sources)
 
 
 def sse(event: str, data: object) -> str:
@@ -66,27 +70,21 @@ def sse(event: str, data: object) -> str:
 
 
 async def answer_events(
-    answer: AnswerStream,
-    question: str,
-    conversation: Conversation,
-    conversations: ConversationService,
+    conversation_id: int, sources: list[dict[str, Any]], chunks: AsyncIterator[str]
 ) -> AsyncIterator[str]:
-    sources = [to_search_hit(r).model_dump() for r in answer.sources]
-    parts: list[str] = []
+    yield sse("conversation", {"conversation_id": conversation_id})
     yield sse("sources", sources)
     try:
-        async for text in answer.chunks:
-            parts.append(text)
+        async for text in chunks:
             yield sse("token", {"text": text})
-        conversation = await conversations.save_exchange(
-            conversation, question, "".join(parts), sources
-        )
-    except Exception:
+    except AnswerGenerationStopped:
+        yield sse("stopped", {"conversation_id": conversation_id})
+        return
+    except AnswerGenerationFailed:
         # o status 200 já foi enviado: só resta avisar o cliente por um evento
-        logger.exception("Falha durante o streaming da resposta")
         yield sse("error", {"detail": "A resposta foi interrompida, tente novamente"})
         return
-    yield sse("done", {"conversation_id": conversation.id})
+    yield sse("done", {"conversation_id": conversation_id})
 
 
 @router.post(
@@ -99,18 +97,25 @@ async def ask_stream(
     current_user: User = Depends(get_current_user),
     rag: RagService = Depends(get_rag_service),
     conversations: ConversationService = Depends(get_conversation_service),
+    generation: AnswerGeneration = Depends(get_answer_generation),
 ):
     """Mesma resposta do /ask, em Server-Sent Events.
 
-    Ordem dos eventos: `sources`, vários `token` e, no fim, `done` ou `error`.
-    O `done` traz o `conversation_id`. Só respostas completas entram no histórico.
+    Ordem dos eventos: `conversation`, `sources`, vários `token` e, no fim, `done`,
+    `error` ou `stopped` (parada por `POST /conversations/{id}/stop`).
+
+    Se o cliente desconectar, a geração continua e a resposta fica no histórico. Enquanto
+    isso, a mensagem aparece em `GET /conversations/{id}` com `status` `generating`.
     """
     conversation = await conversations.get_or_start(
         body.conversation_id, current_user.id, body.question
     )
     answer = await rag.ask_stream(body.question, k=settings.rag_top_k, crop=body.crop)
+    sources = [to_search_hit(r).model_dump() for r in answer.sources]
+    message = await conversations.start_exchange(conversation, body.question, sources)
+    chunks = generation.start(message.id, answer.chunks)
     return StreamingResponse(
-        answer_events(answer, body.question, conversation, conversations),
+        answer_events(message.conversation_id, sources, chunks),
         media_type="text/event-stream",
         # X-Accel-Buffering evita que o nginx segure os pedaços
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},

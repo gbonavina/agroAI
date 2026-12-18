@@ -3,9 +3,9 @@ from functools import lru_cache
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from openai import AsyncOpenAI
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.core.database import get_db
+from app.core.database import SessionLocal, get_db
 from app.core.security import decode_token
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -25,6 +25,7 @@ from app.ai.provider_protocol import EmbeddingProvider
 from app.core.config import settings
 from app.repositories.chunk import ChunkRepository
 from app.repositories.conversation_repository import ConversationRepository
+from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
 from app.services.rag_service import RagService
 from app.ai.llm import OpenAILLMProvider
@@ -94,3 +95,13 @@ def get_rag_service(
 
 def get_conversation_service(db: AsyncSession = Depends(get_db)) -> ConversationService:
     return ConversationService(ConversationRepository(db))
+
+
+def get_session_factory() -> async_sessionmaker[AsyncSession]:
+    return SessionLocal
+
+
+def get_answer_generation(
+    sessions: async_sessionmaker[AsyncSession] = Depends(get_session_factory),
+) -> AnswerGeneration:
+    return AnswerGeneration(sessions)

@@ -190,8 +190,10 @@ async def test_stream_delivers_same_answer_as_ask(
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     events = parse_events(response.text)
-    assert [name for name, _ in events] == ["sources", "token", "token", "done"]
-    assert events[0][1] == complete["sources"]
+    assert [name for name, _ in events] == [
+        "conversation", "sources", "token", "token", "done"
+    ]
+    assert events[1][1] == complete["sources"]
     assert "".join(d["text"] for name, d in events if name == "token") == complete["answer"]
     assert llm.prompts[0] == llm.prompts[1]
 
@@ -201,7 +203,7 @@ async def test_stream_without_relevant_source_does_not_call_llm(
 ) -> None:
     response = await client.post(STREAM_URL, json=QUESTION, headers=headers)
 
-    sources, token, done = parse_events(response.text)
+    _, sources, token, done = parse_events(response.text)
     assert sources == ("sources", [])
     assert token[1]["text"].startswith("Não encontrei")
     assert done[0] == "done"
@@ -227,7 +229,9 @@ async def test_stream_failure_midway_ends_with_error_event(
 
     response = await client.post(STREAM_URL, json=QUESTION, headers=headers)
 
-    assert [name for name, _ in parse_events(response.text)] == ["sources", "token", "error"]
+    assert [name for name, _ in parse_events(response.text)] == [
+        "conversation", "sources", "token", "error"
+    ]
 
 
 async def test_stream_requires_authentication(client: AsyncClient, llm: FakeLLM) -> None:

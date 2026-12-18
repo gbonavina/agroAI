@@ -10,3 +10,10 @@ class Crop(str, enum.Enum):
 class MessageRole(str, enum.Enum):
     USER = "user"
     ASSISTANT = "assistant"
+
+
+class MessageStatus(str, enum.Enum):
+    GENERATING = "generating"
+    COMPLETE = "complete"
+    FAILED = "failed"
+    STOPPED = "stopped"

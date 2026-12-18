@@ -1,10 +1,11 @@
+from datetime import timedelta
 from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.conversation import Conversation
-from app.models.enum import MessageRole
+from app.models.enum import MessageRole, MessageStatus
 from app.models.message import Message
 
 
@@ -37,31 +38,74 @@ class ConversationRepository:
         question: str,
         answer: str,
         sources: list[dict[str, Any]],
-    ) -> Conversation:
-        """Grava pergunta e resposta juntas, criando a conversa se ela for nova."""
+        status: MessageStatus,
+    ) -> Message:
+        """Grava pergunta e resposta juntas, criando a conversa se ela for nova.
+
+        Devolve a mensagem da resposta.
+        """
         # now() seria o início da transação, antes da resposta do modelo
         conversation.updated_at = func.clock_timestamp()
         self.session.add(conversation)
         await self.session.flush()
 
-        # um flush por mensagem garante a ordem dos ids
-        for role, content, message_sources in (
-            (MessageRole.USER, question, []),
-            (MessageRole.ASSISTANT, answer, sources),
-        ):
-            self.session.add(
-                Message(
-                    conversation_id=conversation.id,
-                    role=role,
-                    content=content,
-                    sources=message_sources,
-                )
+        # o flush entre as duas garante a ordem dos ids
+        self.session.add(
+            Message(
+                conversation_id=conversation.id,
+                role=MessageRole.USER,
+                status=MessageStatus.COMPLETE,
+                content=question,
+                sources=[],
             )
-            await self.session.flush()
+        )
+        await self.session.flush()
 
+        answer_message = Message(
+            conversation_id=conversation.id,
+            role=MessageRole.ASSISTANT,
+            status=status,
+            content=answer,
+            sources=sources,
+        )
+        self.session.add(answer_message)
         await self.session.commit()
-        await self.session.refresh(conversation)
-        return conversation
+        return answer_message
+
+    async def finish_answer(self, message_id: int, content: str, status: MessageStatus) -> None:
+        await self.session.execute(
+            update(Message).where(Message.id == message_id).values(content=content, status=status)
+        )
+        await self.session.commit()
+
+    async def list_generating_ids(self, conversation_id: int) -> list[int]:
+        stmt = select(Message.id).where(
+            Message.conversation_id == conversation_id,
+            Message.status == MessageStatus.GENERATING,
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())
+
+    async def stop_if_generating(self, message_id: int) -> None:
+        await self.session.execute(
+            update(Message)
+            .where(Message.id == message_id, Message.status == MessageStatus.GENERATING)
+            .values(status=MessageStatus.STOPPED)
+        )
+        await self.session.commit()
+
+    async def fail_abandoned_answers(self, conversation_id: int, older_than: timedelta) -> None:
+        """Marca como falha o que ficou "generating" porque o servidor parou no meio."""
+        await self.session.execute(
+            update(Message)
+            .where(
+                Message.conversation_id == conversation_id,
+                Message.status == MessageStatus.GENERATING,
+                Message.created_at < func.now() - older_than,
+            )
+            .values(status=MessageStatus.FAILED)
+        )
+        await self.session.commit()
 
     async def list(self, user_id: int, limit: int, offset: int) -> list[Conversation]:
         stmt = (

@@ -30,3 +30,9 @@ class InvalidSeasonDates(Exception):
 
 class ConversationNotFound(Exception):
     pass
+
+class AnswerGenerationFailed(Exception):
+    pass
+
+class AnswerGenerationStopped(Exception):
+    pass

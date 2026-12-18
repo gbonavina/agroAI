@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.deps import get_conversation_service, get_current_user
+from app.api.deps import get_answer_generation, get_conversation_service, get_current_user
 from app.models.user import User
 from app.schemas.conversation import (
     ConversationDetail,
@@ -10,6 +10,7 @@ from app.schemas.conversation import (
     ConversationRead,
     MessageRead,
 )
+from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
 
 # Maior valor de um INTEGER no Postgres: acima disso a consulta falha.
@@ -42,3 +43,19 @@ async def get_conversation(
         **ConversationRead.model_validate(conversation).model_dump(),
         messages=[MessageRead.model_validate(m) for m in messages],
     )
+
+
+@router.post("/{conversation_id}/stop", status_code=204)
+async def stop_answer(
+    conversation_id: Annotated[int, Path(le=MAX_INT)],
+    current_user: User = Depends(get_current_user),
+    service: ConversationService = Depends(get_conversation_service),
+    generation: AnswerGeneration = Depends(get_answer_generation),
+):
+    """Para a resposta que está sendo gerada; o texto parcial fica no histórico.
+
+    Também devolve 204 se não houver nada gerando: a resposta pode ter acabado no
+    instante do clique.
+    """
+    for message_id in await service.list_generating_ids(conversation_id, current_user.id):
+        await generation.stop(message_id)

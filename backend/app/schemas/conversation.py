@@ -2,7 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
-from app.models.enum import MessageRole
+from app.models.enum import MessageRole, MessageStatus
 from app.schemas.rag import SearchHit
 
 
@@ -20,6 +20,7 @@ class MessageRead(BaseModel):
 
     id: int
     role: MessageRole
+    status: MessageStatus
     content: str
     sources: list[SearchHit]
     created_at: datetime
