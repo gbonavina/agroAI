@@ -6,3 +6,7 @@ class Crop(str, enum.Enum):
     CAFE = "cafe"
     CANA = "cana"
     LARANJA = "laranja"
+
+class MessageRole(str, enum.Enum):
+    USER = "user"
+    ASSISTANT = "assistant"

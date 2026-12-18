@@ -24,6 +24,8 @@ from app.ai.embedding import OpenAIEmbeddingProvider
 from app.ai.provider_protocol import EmbeddingProvider
 from app.core.config import settings
 from app.repositories.chunk import ChunkRepository
+from app.repositories.conversation_repository import ConversationRepository
+from app.services.conversation_service import ConversationService
 from app.services.rag_service import RagService
 from app.ai.llm import OpenAILLMProvider
 from app.ai.llm_provider import LLMProvider
@@ -88,3 +90,7 @@ def get_rag_service(
     embedder: EmbeddingProvider = Depends(get_embedding_provider),
 ) -> RagService:
     return RagService(embedder, llm, ChunkRepository(db), settings.rag_max_distance)
+
+
+def get_conversation_service(db: AsyncSession = Depends(get_db)) -> ConversationService:
+    return ConversationService(ConversationRepository(db))

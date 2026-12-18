@@ -27,3 +27,6 @@ class SeasonNotFound(Exception):
 
 class InvalidSeasonDates(Exception):
     pass
+
+class ConversationNotFound(Exception):
+    pass
