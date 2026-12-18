@@ -14,13 +14,18 @@ dependencies = [
     "pwdlib[argon2]>=0.4.2",
     "pydantic-settings>=2.16.4",
     "pyjwt>=2.15.1",
+    "pymupdf>=2.2",
+    "pymupdf4llm>=2.2",
     "redis>=8.2.0",
     "shapely>=2.2.0",
     "sqlalchemy[asyncio]>=2.1.10",
+    "tiktoken>=0.14.0",
 ]
 
 [dependency-groups]
 dev = [
+    "ipykernel>=7.4.0",
+    "jupyter>=1.1.1",
     "mypy>=2.4.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",

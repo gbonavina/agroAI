@@ -1,5 +1,8 @@
+from functools import lru_cache
+
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from openai import AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -17,6 +20,13 @@ from app.services.field_service import FieldService
 
 from app.repositories.season_repository import SeasonRepository
 from app.services.season_service import SeasonService
+from app.ai.embedding import OpenAIEmbeddingProvider
+from app.ai.provider_protocol import EmbeddingProvider
+from app.core.config import settings
+from app.repositories.chunk import ChunkRepository
+from app.services.rag_service import RagService
+from app.ai.llm import OpenAILLMProvider
+from app.ai.llm_provider import LLMProvider
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -53,3 +63,28 @@ def get_field_service(db: AsyncSession = Depends(get_db)) -> FieldService:
 
 def get_season_service(db: AsyncSession = Depends(get_db)) -> SeasonService:
     return SeasonService(SeasonRepository(db), FieldRepository(db), FarmRepository(db))
+
+
+@lru_cache
+def get_openai_client() -> AsyncOpenAI:
+    return AsyncOpenAI(api_key=settings.openai_api_key)
+
+
+def get_embedding_provider(
+    client: AsyncOpenAI = Depends(get_openai_client),
+) -> EmbeddingProvider:
+    return OpenAIEmbeddingProvider(client)
+
+
+def get_llm_provider(
+    client: AsyncOpenAI = Depends(get_openai_client),
+) -> LLMProvider:
+    return OpenAILLMProvider(client, settings.llm_model, settings.llm_reasoning_effort)
+
+
+def get_rag_service(
+    db: AsyncSession = Depends(get_db),
+    llm: LLMProvider = Depends(get_llm_provider),
+    embedder: EmbeddingProvider = Depends(get_embedding_provider),
+) -> RagService:
+    return RagService(embedder, llm, ChunkRepository(db), settings.rag_max_distance)

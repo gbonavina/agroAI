@@ -32,6 +32,8 @@ async def _prepare_database() -> None:
     async with engine.begin() as conn:
         # O tipo geometry dos talhões vem do PostGIS, que precisa existir no banco de teste.
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
+        # O embedding dos chunks usa o tipo vector, do pgvector.
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.drop_all)
         await conn.run_sync(Base.metadata.create_all)
 
