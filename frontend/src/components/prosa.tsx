@@ -37,7 +37,7 @@ export function Prosa({
             onClick={() => aoCitar(n)}
             aria-label={`Ver fonte ${n}`}
             aria-pressed={ativa === n}
-            className="mx-0.5 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded bg-brisa px-1.5 text-sm font-bold text-mata transition-colors hover:bg-ipe aria-pressed:bg-ipe"
+            className="mx-0.5 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded bg-brisa px-1.5 text-sm font-bold text-link transition-colors hover:bg-mata hover:text-folha aria-pressed:bg-mata aria-pressed:text-folha"
           >
             {children}
           </button>

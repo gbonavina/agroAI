@@ -74,7 +74,7 @@ export function PlanteAqui() {
           Para criar a conta, bastam e-mail e senha.
         </p>
         <div className="pointer-events-auto mt-8 flex w-fit flex-wrap items-center gap-3">
-          <Link href="/criar-conta" className={cn(buttonVariants({ variant: "ipe", size: "lg" }), "relative")}>
+          <Link href="/criar-conta" className={cn(buttonVariants({ variant: "broto", size: "lg" }), "relative")}>
             Criar conta
             <BorderBeam size={50} duration={3} borderWidth={3} colorFrom="#fff" colorTo="#0c5a38" />
           </Link>

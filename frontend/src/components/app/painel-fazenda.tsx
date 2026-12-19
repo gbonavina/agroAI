@@ -71,7 +71,7 @@ export function PainelFazenda() {
     return (
       <main className="space-y-4 p-8">
         <Aviso>{mensagemDe(fazenda.error)}</Aviso>
-        <Link href="/app/fazendas" className="font-semibold text-mata underline">Ver todas as fazendas</Link>
+        <Link href="/app/fazendas" className="font-semibold text-link underline">Ver todas as fazendas</Link>
       </main>
     );
   }
@@ -263,7 +263,7 @@ export function PainelFazenda() {
             <section>
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold">Talhões</h2>
-                <Button variant="ipe" size="sm" onClick={() => comecarDesenho("desenhar")}>
+                <Button size="sm" onClick={() => comecarDesenho("desenhar")}>
                   <Plus aria-hidden="true" /> Desenhar talhão
                 </Button>
               </div>

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Aviso, Campo, Selecao } from "@/components/campo";
+import { Aviso, Campo } from "@/components/campo";
+import { Selecao } from "@/components/selecao";
 import { Button } from "@/components/ui/button";
 import { enviar, mensagemDe } from "@/lib/api";
 import { useMunicipios } from "@/lib/ibge";
 import { UFS, type Fazenda } from "@/lib/tipos";
+
+const OPCOES = UFS.map((u) => ({ value: u as string, label: u }));
 
 export function FormFazenda({ fazenda, aoSalvar }: { fazenda?: Fazenda; aoSalvar: (f: Fazenda) => void }) {
   const [uf, setUf] = useState(fazenda?.state ?? "");
@@ -34,10 +37,7 @@ export function FormFazenda({ fazenda, aoSalvar }: { fazenda?: Fazenda; aoSalvar
     <form onSubmit={salvar} className="space-y-4">
       <Campo rotulo="Nome da fazenda" name="name" defaultValue={fazenda?.name} required maxLength={120} />
       <div className="grid grid-cols-[6rem_1fr] gap-3">
-        <Selecao rotulo="Estado" name="state" value={uf} onChange={(e) => setUf(e.target.value)} required>
-          <option value="" disabled>UF</option>
-          {UFS.map((u) => <option key={u}>{u}</option>)}
-        </Selecao>
+        <Selecao rotulo="Estado" name="state" opcoes={OPCOES} vazio="UF" defaultValue={uf || undefined} aoMudar={setUf} required />
         <Campo
           rotulo="Município"
           name="municipality"

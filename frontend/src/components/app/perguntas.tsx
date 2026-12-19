@@ -14,8 +14,6 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { buscar, chamar, enviar, mensagemDe } from "@/lib/api";
 import { lerEventos } from "@/lib/sse";
 import {
-  CULTURAS,
-  LISTA_CULTURAS,
   type Conversa,
   type ConversaCompleta,
   type Cultura,
@@ -25,6 +23,7 @@ import {
 } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { AcoesConversa } from "./acoes-conversa";
+import { EscolhaCultura } from "./escolha-cultura";
 
 const POR_PAGINA = 30;
 
@@ -37,11 +36,11 @@ const SUGESTOES: { texto: string; cultura: Cultura | "" }[] = [
 ];
 
 const COR_CULTURA: Record<Cultura, string> = {
-  soja: "text-soja",
-  milho: "text-milho",
-  cafe: "text-cafe",
-  cana: "text-cana",
-  laranja: "text-laranja",
+  soja: "var(--soja)",
+  milho: "var(--milho)",
+  cafe: "var(--cafe)",
+  cana: "var(--cana)",
+  laranja: "var(--laranja)",
 };
 
 /** Resposta que está chegando nesta aba. */
@@ -213,7 +212,7 @@ export function Perguntas() {
             {conversas.map((c) => (
               <li
                 key={c.id}
-                className={cn("flex items-center gap-1 rounded-lg pr-1 hover:bg-brisa", c.id === id && "bg-brisa")}
+                className={cn("flex items-center gap-1 rounded-[1rem] pr-1 transition-colors hover:bg-brisa", c.id === id && "bg-brisa")}
               >
                 <Link
                   href={`/app/perguntas?c=${c.id}`}
@@ -248,23 +247,37 @@ export function Perguntas() {
         </nav>
       </aside>
 
-      <main className={cn("min-w-0 flex-1 flex-col lg:flex", historicoAberto ? "hidden" : "flex")}>
-        <div className="border-b px-3 py-1 lg:hidden">
-          <Button variant="ghost" onClick={() => setHistoricoAberto(true)}>
-            <History aria-hidden="true" /> Histórico
-          </Button>
-        </div>
+      <main
+        className={cn(
+          "relative isolate min-w-0 flex-1 overflow-hidden bg-background text-foreground lg:block",
+          historicoAberto && "hidden",
+        )}
+      >
+        {/* um pouco de cor atrás do campo de vidro */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 bottom-0 -z-10 h-72 bg-[radial-gradient(50%_100%_at_50%_100%,color-mix(in_oklab,var(--mata)_26%,transparent),transparent)]"
+        />
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto max-w-6xl px-5 py-8 sm:px-8">
+        <button
+          type="button"
+          onClick={() => setHistoricoAberto(true)}
+          className="vidro absolute top-3 left-3 z-20 inline-flex h-11 cursor-pointer items-center gap-2 rounded-full px-4 font-semibold lg:hidden"
+        >
+          <History className="size-4" aria-hidden="true" /> Histórico
+        </button>
+
+        <div className="h-full overflow-y-auto">
+          {/* o espaço embaixo é o do campo, que flutua sobre a conversa */}
+          <div className="mx-auto max-w-6xl px-4 pt-20 pb-52 sm:px-8 lg:pt-10">
             {vazia && (
-              <div className="max-w-2xl pt-4 sm:pt-12">
-                <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">O que você quer saber da lavoura?</h1>
-                <p className="mt-4 text-lg text-muted-foreground">
+              <div className="mx-auto max-w-3xl sm:pt-6">
+                <h1 className="text-4xl leading-tight sm:text-[3.5rem] sm:leading-[1.12]">O que você quer saber da lavoura?</h1>
+                <p className="mt-4 max-w-[60ch] text-lg text-muted-foreground">
                   Pergunte sobre soja, milho, café, cana e laranja, com base em publicações da Embrapa, ou sobre a
                   previsão do tempo nos seus talhões.
                 </p>
-                <ul className="mt-8 divide-y border-y">
+                <ul className="mt-8 flex flex-wrap gap-2.5">
                   {SUGESTOES.map((s, i) => (
                     <li
                       key={s.texto}
@@ -274,12 +287,12 @@ export function Perguntas() {
                       <button
                         type="button"
                         onClick={() => perguntar(s.texto, s.cultura)}
-                        className="flex w-full cursor-pointer items-center gap-3 py-3 text-left text-lg font-semibold text-mata transition-colors hover:bg-brisa"
+                        className="vidro flex min-h-12 cursor-pointer items-center gap-2.5 rounded-[1.5rem] px-5 py-2.5 text-left leading-snug font-semibold transition-[border-color,color] duration-150 hover:border-mata hover:text-link active:translate-y-px"
                       >
                         {s.cultura ? (
-                          <Sprout className={cn("size-6 shrink-0", COR_CULTURA[s.cultura])} aria-hidden="true" />
+                          <Sprout className="size-5 shrink-0" style={{ color: COR_CULTURA[s.cultura] }} aria-hidden="true" />
                         ) : (
-                          <CloudRain className="size-6 shrink-0 text-cana" aria-hidden="true" />
+                          <CloudRain className="size-5 shrink-0 text-cana" aria-hidden="true" />
                         )}
                         {s.texto}
                       </button>
@@ -314,72 +327,75 @@ export function Perguntas() {
                 </>
               )}
             </div>
-            <div ref={fim} />
+            <div ref={fim} className="scroll-mb-48" />
           </div>
         </div>
 
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            perguntar(rascunho, cultura);
-          }}
-          className="border-t bg-card px-5 py-3 sm:px-8"
-        >
-          <div className="mx-auto max-w-6xl space-y-2">
-            <Aviso>{erro}</Aviso>
-            <div className="flex flex-wrap items-end gap-2 sm:flex-nowrap">
-              <label className="max-sm:w-full">
-                <span className="sr-only">Cultura</span>
-                <select
-                  value={cultura}
-                  onChange={(e) => setCultura(e.target.value as Cultura | "")}
-                  className="h-12 w-full rounded-lg border border-input bg-card px-3"
-                >
-                  <option value="">Todas as culturas</option>
-                  {LISTA_CULTURAS.map((c) => (
-                    <option key={c} value={c}>{CULTURAS[c]}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="min-w-0 flex-1">
-                <span className="sr-only">Sua pergunta</span>
-                <textarea
-                  value={rascunho}
-                  onChange={(e) => setRascunho(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-                      e.preventDefault();
-                      perguntar(rascunho, cultura);
-                    }
-                  }}
-                  rows={1}
-                  maxLength={500}
-                  placeholder="Escreva sua pergunta"
-                  className="block field-sizing-content max-h-40 min-h-12 w-full resize-none rounded-lg border border-input px-3 py-2.5 text-lg"
-                />
-              </label>
+        {!vazia && (
+          // apaga o texto que sobraria entre o campo e a borda da tela
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-14 bg-linear-to-t from-background to-transparent"
+          />
+        )}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 mx-auto max-w-6xl px-3 pb-3 sm:px-8 sm:pb-6">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              perguntar(rascunho, cultura);
+            }}
+            className={cn(
+              "vidro pointer-events-auto max-w-3xl rounded-[1.75rem] p-2 transition-[border-color] duration-150 focus-within:border-ring",
+              vazia && "mx-auto",
+            )}
+          >
+            {erro && <div className="mb-1 overflow-hidden rounded-[1.25rem] bg-card"><Aviso>{erro}</Aviso></div>}
+            <label className="block">
+              <span className="sr-only">Sua pergunta</span>
+              <textarea
+                value={rascunho}
+                onChange={(e) => setRascunho(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    perguntar(rascunho, cultura);
+                  }
+                }}
+                rows={1}
+                maxLength={500}
+                placeholder="Pergunte sobre a lavoura"
+                // a borda do campo inteiro já mostra o foco
+                className="block field-sizing-content max-h-40 min-h-12 w-full resize-none bg-transparent px-4 py-2.5 text-lg outline-none placeholder:text-muted-foreground"
+              />
+            </label>
+            <div className="flex items-center justify-between gap-2">
+              <EscolhaCultura valor={cultura} aoMudar={setCultura} />
               {gerando ? (
-                <Button type="button" className="h-12" disabled={id === null} onClick={parar}>
-                  <Square className="fill-current" aria-hidden="true" /> Parar
+                <Button type="button" size="icon" aria-label="Parar" title="Parar" disabled={id === null} onClick={parar}>
+                  <Square className="size-3.5 fill-current" aria-hidden="true" />
                 </Button>
               ) : (
-                <Button type="submit" className="h-12" disabled={rascunho.trim().length < 3}>
-                  <ArrowUp aria-hidden="true" /> Perguntar
+                <Button type="submit" size="icon" aria-label="Perguntar" title="Perguntar" disabled={rascunho.trim().length < 3}>
+                  <ArrowUp className="size-5" aria-hidden="true" />
                 </Button>
               )}
             </div>
-          </div>
-        </form>
+          </form>
+        </div>
       </main>
     </div>
   );
 }
 
+/** Balão à direita, na mesma largura do campo de digitar; a resposta fica à esquerda. */
 function Pergunta({ texto }: { texto: string }) {
   return (
-    <p className="animate-in fade-in slide-in-from-bottom-3 w-fit max-w-[42rem] rounded-lg rounded-bl-none bg-mata px-4 py-2.5 text-lg font-semibold whitespace-pre-wrap text-white">
-      {texto}
-    </p>
+    <div className="flex max-w-3xl justify-end pl-10 sm:pl-24">
+      <p className="animate-in fade-in slide-in-from-bottom-3 min-w-0 rounded-[1.5rem] rounded-br-[0.375rem] bg-sebe px-5 py-3 text-lg font-semibold wrap-break-word whitespace-pre-wrap text-creme">
+        <span className="sr-only">Você: </span>
+        {texto}
+      </p>
+    </div>
   );
 }
 

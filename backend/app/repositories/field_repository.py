@@ -19,6 +19,8 @@ class FieldSummary(NamedTuple):
     id: int
     name: str
     farm_name: str
+    municipality: str
+    state: str
     area_ha: float
     crop: Crop | None 
 
@@ -87,7 +89,15 @@ class FieldRepository:
         """Todos os talhões do usuário, com a fazenda e a cultura da safra em andamento."""
         today = date.today()
         stmt = (
-            select(Field.id, Field.name, Farm.name, Field.area_ha, Season.crop)
+            select(
+                Field.id,
+                Field.name,
+                Farm.name,
+                Farm.municipality,
+                Farm.state,
+                Field.area_ha,
+                Season.crop,
+            )
             .join(Farm, Field.farm_id == Farm.id)
             .outerjoin(
                 Season,

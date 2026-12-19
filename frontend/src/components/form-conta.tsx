@@ -11,7 +11,13 @@ export function FormConta({ acao }: { acao: "entrar" | "criar-conta" }) {
 
   async function enviar(e: SubmitEvent<HTMLFormElement>) {
     e.preventDefault();
-    const dados = Object.fromEntries(new FormData(e.currentTarget));
+    const form = e.currentTarget;
+    const dados = Object.fromEntries(new FormData(form));
+    if (nova && dados.password !== dados.password_confirmation) {
+      setErro("As senhas não são iguais. Digite a confirmação de novo.");
+      (form.elements.namedItem("password_confirmation") as HTMLInputElement).select();
+      return;
+    }
     setErro("");
     setEnviando(true);
     try {
@@ -45,6 +51,16 @@ export function FormConta({ acao }: { acao: "entrar" | "criar-conta" }) {
         maxLength={128}
         dica={nova ? "No mínimo 8 caracteres." : undefined}
       />
+      {nova && (
+        <Campo
+          rotulo="Confirme a senha"
+          name="password_confirmation"
+          type="password"
+          autoComplete="new-password"
+          required
+          maxLength={128}
+        />
+      )}
       <Aviso>{erro}</Aviso>
       <Button type="submit" size="lg" className="w-full" disabled={enviando}>
         {nova ? "Criar conta" : "Entrar"}

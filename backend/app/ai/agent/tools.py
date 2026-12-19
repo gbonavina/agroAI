@@ -6,6 +6,7 @@ from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.prompts import format_source
+from app.core.water_balance import SOIL_STORAGE_MM
 from app.integrations.open_meteo import get_current_conditions as fetch_current_conditions
 from app.integrations.open_meteo import get_daily_forecast
 from app.models.enum import Crop
@@ -20,6 +21,9 @@ logger = logging.getLogger(__name__)
 
 # fora do ar, lenta ou com uma resposta em formato inesperado
 WEATHER_ERRORS = (httpx.HTTPError, ValueError, LookupError, TypeError)
+
+
+MONTHS = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"]
 
 
 def _number(value: float | None, unit: str, decimals: int = 0) -> str:
@@ -90,9 +94,11 @@ def make_tools(user: User, session: AsyncSession, redis: Redis):
 
     @tool
     async def get_climate_profile(field_id: int) -> str:
-        """Perfil climático da localização de um talhão do usuário: chuva total de cada um dos
-        últimos 5 anos completos, média anual e altitude. Use para perguntas sobre o clima típico
-        da região, quanto chove por ano, regime de chuvas ou aptidão da área para uma cultura.
+        """Perfil climático da localização de um talhão do usuário: temperatura média
+        anual, chuva por ano e por mês, evapotranspiração de referência (ET0) por mês, déficit
+        hídrico pelo método de Thornthwaite-Mather e altitude, dos últimos 5 anos completos. Use para
+        perguntas sobre o clima típico da região, quanto chove, meses secos, déficit hídrico ou
+        aptidão da área para uma cultura.
         Não serve para o tempo de agora nem para a previsão."""
         location = await fields.get_location(field_id, owner_id=user.id)
         if location is None:
@@ -107,23 +113,38 @@ def make_tools(user: User, session: AsyncSession, redis: Redis):
         years = ", ".join(
             f"{year}: {_number(rain, 'mm')}" for year, rain in profile.annual_rain_mm.items()
         )
+        deficit = profile.monthly_deficit_mm
+        et0 = profile.monthly_et0_mm
+        months = "\n".join(
+            f"{month}: chuva {profile.monthly_rain_mm[i]:.0f}, "
+            f"ET0 {f'{et0[i]:.0f}' if et0 else 'sem dado'}, "
+            f"déficit {f'{deficit[i]:.0f}' if deficit else 'sem dado'}"
+            for i, month in enumerate(MONTHS)
+        )
         return (
             f'Perfil climático do talhão "{location.name}" (estimativa de modelo, não é medição '
             "de pluviômetro):\n"
             f"Chuva por ano: {years}\n"
             f"Média anual: {_number(profile.mean_annual_rain_mm, 'mm')}\n"
+            f"Temperatura média anual: {_number(profile.mean_temp, '°C', 1)}\n"
+            f"Médias por mês, em mm:\n{months}\n"
+            "Déficit hídrico anual (balanço de Thornthwaite-Mather, supondo que o solo armazena "
+            f"{SOIL_STORAGE_MM:.0f} mm de água; parte da temperatura, por isso não é a ET0 menos "
+            "a chuva): "
+            f"{_number(sum(deficit) if deficit else None, 'mm')}\n"
             f"Altitude: {_number(profile.elevation_m, 'm')}"
         )
 
     @tool
     async def list_my_fields() -> str:
-        """Lista os talhões do usuário com id, nome, fazenda, área e cultura da safra em andamento.
-        Use para descobrir o id de um talhão a partir do nome que o usuário mencionou."""
+        """Lista os talhões do usuário com id, nome, fazenda, município e estado (UF), área e cultura
+        da safra em andamento. Use para descobrir o id de um talhão a partir do nome que o usuário
+        mencionou, ou em que região ele fica."""
         items = await fields.list_for_owner(user.id)
         if not items:
             return "O usuário ainda não cadastrou nenhum talhão."
         return "\n".join(
-            f"id={f.id} | {f.name} ({f.farm_name}) | {f.area_ha:.1f} ha | "
+            f"id={f.id} | {f.name} ({f.farm_name}, {f.municipality}/{f.state}) | {f.area_ha:.1f} ha | "
             f"safra atual: {f.crop.value if f.crop else 'nenhuma'}"
             for f in items
         )

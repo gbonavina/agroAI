@@ -126,7 +126,7 @@ export function CalendarioSafras({
         <div />
         <div className="relative h-7 border-t">
           <span
-            className="absolute top-1 -translate-x-1/2 text-sm font-semibold text-mata"
+            className="absolute top-1 -translate-x-1/2 text-sm font-semibold text-link"
             style={{ left: `${posicao(hoje)}%` }}
           >
             hoje

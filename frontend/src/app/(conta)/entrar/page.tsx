@@ -11,7 +11,7 @@ export default function Entrar() {
       <FormConta acao="entrar" />
       <p className="mt-6">
         Ainda não tem conta?{" "}
-        <Link href="/criar-conta" className="font-semibold text-mata underline underline-offset-4">Criar conta</Link>
+        <Link href="/criar-conta" className="font-semibold text-link underline underline-offset-4">Criar conta</Link>
       </p>
     </>
   );

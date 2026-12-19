@@ -68,7 +68,7 @@ export function Inicio() {
             </ul>
           )}
           {fazendas && fazendas.length > NO_PAINEL && (
-            <Link href="/app/fazendas" className="mt-8 inline-block font-semibold text-mata underline underline-offset-4">
+            <Link href="/app/fazendas" className="mt-8 inline-block font-semibold text-link underline underline-offset-4">
               Ver todas as {fazendas.length} fazendas
             </Link>
           )}

@@ -65,7 +65,7 @@ export function TalhaoVivo() {
 
   function mover(i: number, x: number, y: number) {
     const novo = {
-      x: Math.min(LARGURA - 20, Math.max(240, x)),
+      x: Math.min(LARGURA - 20, Math.max(560, x)),
       y: Math.min(ALTURA - 130, Math.max(110, y)),
     };
     setCantos((atual) => {
@@ -82,13 +82,13 @@ export function TalhaoVivo() {
   const ha = formatarHa(area(cantos) * HA_POR_PX2);
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="relative min-h-[24rem] flex-1 overflow-hidden sm:min-h-[30rem] lg:min-h-[36rem]">
+    <div className="flex flex-col">
+      <div className="relative h-[26rem] overflow-hidden sm:h-[32rem] lg:h-[50vw] lg:max-h-[56rem] lg:min-h-[40rem]">
         <Image
           src={fundo}
           alt="Imagem de satélite de talhões e pivôs de irrigação no oeste da Bahia"
           fill
-          sizes="(min-width: 1024px) 60vw, 100vw"
+          sizes="100vw"
           className="object-cover object-right"
         />
         <svg
@@ -101,9 +101,9 @@ export function TalhaoVivo() {
         >
           <polygon
             points={cantos.map((c) => `${c.x},${c.y}`).join(" ")}
-            fill="var(--terra-mapa)"
+            fill="var(--sebe-funda)"
             fillOpacity={0.45}
-            stroke="var(--ipe)"
+            stroke="var(--broto)"
             strokeWidth={4}
             strokeLinejoin="round"
           />
@@ -127,8 +127,8 @@ export function TalhaoVivo() {
               x={centro.x}
               y={centro.y + 10}
               textAnchor="middle"
-              className="pointer-events-none fill-folha font-heading text-[46px] font-bold lg:text-[34px]"
-              stroke="var(--mata-funda)"
+              className="pointer-events-none fill-folha font-heading text-[46px] lg:text-[34px]"
+              stroke="var(--sebe-funda)"
               strokeOpacity={0.75}
               strokeWidth={7}
               paintOrder="stroke"
@@ -141,7 +141,7 @@ export function TalhaoVivo() {
                 y={Math.min(...cantos.map((c) => c.y)) - 28}
                 textAnchor="middle"
                 className="pointer-events-none fill-folha text-[32px] font-semibold lg:text-[20px]"
-                stroke="var(--mata-funda)"
+                stroke="var(--sebe-funda)"
                 strokeOpacity={0.6}
                 strokeWidth={5}
                 paintOrder="stroke"
@@ -181,9 +181,9 @@ export function TalhaoVivo() {
                 <circle
                   cx={c.x}
                   cy={c.y}
-                  fill="var(--ipe)"
+                  fill="var(--broto)"
                   strokeWidth={4}
-                  className="pointer-events-none stroke-mata-funda transition-[r] [r:17px] peer-hover:[r:20px] peer-focus-visible:[stroke-width:8] peer-focus-visible:stroke-folha lg:[r:11px] lg:peer-hover:[r:15px]"
+                  className="pointer-events-none stroke-sebe-funda transition-[r] [r:17px] peer-hover:[r:20px] peer-focus-visible:[stroke-width:8] peer-focus-visible:stroke-folha lg:[r:11px] lg:peer-hover:[r:15px]"
                 />
               </g>
             ))}
@@ -191,18 +191,18 @@ export function TalhaoVivo() {
         </svg>
       </div>
 
-      <div role="group" aria-label="Escolha o que plantar no talhão" className="grid grid-cols-5 bg-mata">
+      <div role="group" aria-label="Escolha o que plantar no talhão" className="grid grid-cols-5 bg-sebe-funda">
         {LISTA_CULTURAS.map((c) => (
           <button
             key={c}
             type="button"
             aria-pressed={cultura === c}
             onClick={() => setCultura(c)}
-            className="flex h-13 cursor-pointer items-center justify-center gap-2 font-semibold transition-colors -outline-offset-4 hover:bg-folha/10 active:bg-folha/20 aria-pressed:bg-folha aria-pressed:text-mata max-sm:text-sm"
+            className="flex h-13 cursor-pointer items-center justify-center gap-2 font-semibold transition-colors -outline-offset-4 hover:bg-sebe-clara active:bg-sebe-clara aria-pressed:bg-creme aria-pressed:text-sebe max-sm:text-sm"
           >
             <span
               aria-hidden="true"
-              className="size-3 rounded-[2px] border border-mata-funda/40 max-sm:hidden"
+              className="size-3 border border-sebe-funda/40 max-sm:hidden"
               style={{ background: COR_PLANTIO[c] }}
             />
             {CULTURAS[c]}

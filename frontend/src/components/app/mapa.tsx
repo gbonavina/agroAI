@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
 import type { Ponto } from "@/lib/geo";
 import type { Talhao } from "@/lib/tipos";
 
-const IPE = "#ffc42e";
+/** o que é do usuário no mapa */
+const DESTAQUE = "var(--broto)";
 const BRASIL: L.LatLngBoundsExpression = [[-33.8, -74], [5.3, -34.8]];
 
 const paraLatLng = ([lon, lat]: Ponto): L.LatLngTuple => [lat, lon];
@@ -91,7 +92,7 @@ export default function Mapa({
       if (ativo && modo === "editar") continue; // no lugar dele aparece o rascunho
       L.geoJSON(t.geometry, {
         interactive: modo === "ver",
-        style: { color: ativo ? IPE : "#fff", weight: ativo ? 4 : 2.5, fillColor: ativo ? IPE : "#fff", fillOpacity: ativo ? 0.2 : 0.08 },
+        style: { color: ativo ? DESTAQUE : "#fff", weight: ativo ? 4 : 2.5, fillColor: ativo ? DESTAQUE : "#fff", fillOpacity: ativo ? 0.2 : 0.08 },
       })
         .bindTooltip(t.name, { permanent: true, direction: "center", className: "rotulo-talhao" })
         .on("click", () => atual.current.aoSelecionar(t.id))
@@ -120,9 +121,9 @@ export default function Mapa({
     grupoRascunho.current = grupo;
 
     const contorno = L.polygon(cantos.map(paraLatLng), {
-      color: IPE,
+      color: DESTAQUE,
       weight: 4,
-      fillColor: IPE,
+      fillColor: DESTAQUE,
       fillOpacity: 0.2,
       interactive: false,
     }).addTo(grupo);

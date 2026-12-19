@@ -1,11 +1,10 @@
-/* Hallmark · shape: photo, then the product at work · genre: editorial · theme: brand · redesign: full
- * paper: oklch(98.6% 0.006 150) · accent: #ffc42e · display: Schibsted Grotesk · body: Atkinson Hyperlegible Next · hero: Ledge · nav: edge-aligned · footer: statement · signature: the soy field in Brasnorte carrying the headline
- * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · fold: pass · draw: 64d7d1 (refused: the material asks for a photograph and the product) · v2.0.0 */
-/* Hallmark · pre-emit critique: P8 H8 E8 S8 R7 V8 · weakest: R, the phone gets its own capture of the panel */
+/* Hallmark · shape: Poster, then the product at work · genre: editorial · theme: hedgerow (by request) · redesign: full
+ * paper: oklch(24% 0.052 158) · accent: oklch(87% 0.19 118) · display: Prata · body: Manrope · hero: Poster · nav: edge-aligned · footer: mast · signature: the farm's own map, drawn over the satellite image edge to edge
+ * axes: dark/high-contrast-serif/chromatic-green · posture: drenched · contrast: pass · fold: pass · hedgerow: hedge · v2.0.0 */
+/* Hallmark · pre-emit critique: P8 H9 E8 S9 R7 V8 · weakest: R, the phone gets its own capture of the forecast */
 /* Hallmark · dropped https://commons.wikimedia.org/wiki/File:Canavial_..._-_panoramio.jpg · the soil photograph it credited left the page with the planting toy */
-/* Hallmark · waive 49a · exemplo-resposta.tsx and perguntas-frequentes.tsx · the controls are whole questions, kept word for word; they wrap on a phone */
 /* Hallmark · waive 26b · active: in button.tsx, talhao-vivo.tsx, exemplo-resposta.tsx · the states live on the components as Tailwind variants */
-/* Hallmark · waive 49b · CREDITOS in page.tsx · photo credits, worded as the licences require */
+/* Hallmark · waive 49b · CREDITOS in page.tsx · Créditos das imagens, worded as each licence requires */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -18,10 +17,15 @@
   --font-sans: var(--fonte-texto);
   --font-heading: var(--fonte-titulo);
   --color-mata: var(--mata);
-  --color-mata-funda: var(--mata-funda);
-  --color-ipe: var(--ipe);
+  --color-sebe: var(--sebe);
+  --color-sebe-funda: var(--sebe-funda);
+  --color-sebe-clara: var(--sebe-clara);
+  --color-creme: var(--creme);
+  --color-broto: var(--broto);
+  --color-primary-hover: var(--primary-hover);
+  --color-link: var(--link);
   --color-folha: var(--folha);
-  --color-brisa: var(--brisa);
+  --color-brisa: var(--secondary);
   --color-soja: var(--soja);
   --color-milho: var(--milho);
   --color-cafe: var(--cafe);
@@ -43,12 +47,15 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --text-display: clamp(2.5rem, 4.6vw + 1rem, 5.25rem);
-  --text-display--line-height: 1.02;
-  --text-display--letter-spacing: -0.03em;
-  --text-secao: clamp(2rem, 2.4vw + 1rem, 3.25rem);
-  --text-secao--line-height: 1.06;
-  --text-secao--letter-spacing: -0.025em;
+  --text-display: clamp(2.5rem, 5vw + 1rem, 5.75rem);
+  --text-display--line-height: 1.2;
+  --text-display--letter-spacing: -0.01em;
+  --text-secao: clamp(2.125rem, 2.9vw + 1rem, 3.75rem);
+  --text-secao--line-height: 1.1;
+  --text-secao--letter-spacing: -0.005em;
+  --text-mast: clamp(5rem, 24vw, 21rem);
+  --text-mast--line-height: 0.95;
+  --text-mast--letter-spacing: -0.03em;
   --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);
   --text-lead--line-height: 1.5;
   --radius-sm: calc(var(--radius) * 0.6);
@@ -79,18 +86,23 @@
 }
 
 :root {
-  /* Verde-mata é a cor da marca e cobre as superfícies. O ipê é sinal: ação principal e
-     o que é do usuário no mapa. Nunca preenche uma área grande. */
-  --mata: #0c5a38;
-  --mata-funda: #04281a;
-  --ipe: #ffc42e;
-  --brisa: #e3f2e6;
+  /* A sebe: verde-folha no chão, creme na letra. O broto (verde-limão) é o único destaque e
+     marca ação e o que é do usuário no mapa; sobre creme ele some, e quem marca é a mata. */
+  --sebe: oklch(24% 0.052 158);
+  --sebe-funda: oklch(19.5% 0.045 158);
+  --sebe-clara: oklch(29.5% 0.05 158);
+  --creme: oklch(93% 0.022 88);
+  --creme-claro: oklch(96.8% 0.016 140);
+  --folha: oklch(99% 0.006 95);
+  --mata: oklch(40% 0.085 155);
+  --broto: oklch(87% 0.19 118);
+  --broto-claro: oklch(92% 0.13 118);
 
   --soja: #55842c;
-  --milho: #d29400;
-  --cafe: #8e2a35;
+  --milho: #c98d00;
+  --cafe: #a23642;
   --cana: #23827d;
-  --laranja: #e06a12;
+  --laranja: #d96410;
 
   /* as mesmas culturas, claras o bastante para aparecer sobre a imagem de satélite */
   --soja-viva: #b7ec6a;
@@ -98,31 +110,68 @@
   --cafe-viva: #ff8f85;
   --cana-viva: #6ff0bd;
   --laranja-viva: #ffa63d;
-  --terra-mapa: #3b2415;
   --fundo-mapa: #2a3528;
+  --radius: 0rem;
 
-  --papel: oklch(98.6% 0.006 150);
-  --folha: oklch(99.6% 0.003 150);
+  --claro-secondary: oklch(91% 0.035 140);
+  --claro-muted: oklch(94% 0.022 140);
+  --claro-muted-foreground: oklch(43% 0.04 155);
+  --claro-destructive: #a8261c;
+  --claro-border: oklch(86% 0.03 140);
+  --claro-input: oklch(58% 0.045 150);
+  --escuro-primary-foreground: oklch(22% 0.05 158);
+  --escuro-muted-foreground: oklch(81% 0.035 150);
+  --escuro-border: oklch(37% 0.05 158);
+  --escuro-input: oklch(69% 0.045 150);
+}
 
-  --background: var(--papel);
-  --foreground: #0b2318;
+/* Claro: as telas de trabalho e a faixa creme da página inicial */
+:root,
+.creme {
+  --background: var(--creme-claro);
+  --foreground: var(--sebe);
   --card: var(--folha);
   --card-foreground: var(--foreground);
   --popover: var(--folha);
   --popover-foreground: var(--foreground);
-  --primary: var(--mata);
-  --primary-foreground: var(--folha);
-  --secondary: var(--brisa);
+  --primary: var(--sebe);
+  --primary-foreground: var(--creme);
+  --primary-hover: var(--mata);
+  --secondary: var(--claro-secondary);
   --secondary-foreground: var(--foreground);
-  --muted: #eef6ef;
-  --muted-foreground: #425a49;
-  --accent: var(--brisa);
+  --muted: var(--claro-muted);
+  --muted-foreground: var(--claro-muted-foreground);
+  --accent: var(--secondary);
   --accent-foreground: var(--foreground);
-  --destructive: #b3261e;
-  --border: #c9dccd;
-  --input: #74917e;
-  --ring: #1a7a4c;
-  --radius: 0.5rem;
+  --destructive: var(--claro-destructive);
+  --border: var(--claro-border);
+  --input: var(--claro-input);
+  --ring: var(--mata);
+  --link: var(--mata);
+}
+.creme {
+  --background: var(--creme);
+}
+
+/* Escuro: o resto da página inicial */
+.sebe {
+  --background: var(--sebe);
+  --foreground: var(--creme);
+  --card: var(--sebe-clara);
+  --card-foreground: var(--foreground);
+  --primary: var(--broto);
+  --primary-foreground: var(--escuro-primary-foreground);
+  --primary-hover: var(--broto-claro);
+  --secondary: var(--sebe-clara);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--sebe-funda);
+  --muted-foreground: var(--escuro-muted-foreground);
+  --accent: var(--sebe-clara);
+  --accent-foreground: var(--foreground);
+  --border: var(--escuro-border);
+  --input: var(--escuro-input);
+  --ring: var(--broto-claro);
+  --link: var(--broto);
 }
 
 @layer base {
@@ -134,10 +183,10 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
     overflow-x: clip;
-    scrollbar-color: var(--input) var(--papel);
+    scrollbar-color: var(--input) var(--background);
   }
   ::selection {
-    background: color-mix(in oklab, var(--ipe) 55%, transparent);
+    background: color-mix(in oklab, var(--broto) 55%, transparent);
     color: var(--foreground);
   }
   body {
@@ -151,9 +200,11 @@
     text-wrap: balance;
     overflow-wrap: break-word;
     min-width: 0;
+    font-weight: 400;
+    font-synthesis: none;
   }
   :focus-visible {
-    outline: 3px solid var(--ring);
+    outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -228,13 +279,13 @@ body .leaflet-container {
 }
 .vertice {
   border-radius: 999px;
-  background: var(--ipe);
-  border: 2px solid var(--mata-funda);
+  background: var(--broto);
+  border: 2px solid var(--sebe-funda);
 }
 .vertice-meio {
   border-radius: 999px;
   background: var(--folha);
-  border: 2px solid var(--mata-funda);
+  border: 2px solid var(--sebe-funda);
   opacity: 0.75;
 }
 body .rotulo-talhao {
@@ -243,21 +294,13 @@ body .rotulo-talhao {
   box-shadow: none;
   color: var(--folha);
   font-weight: 600;
-  text-shadow: 0 0 4px var(--mata-funda), 0 0 2px var(--mata-funda);
+  text-shadow: 0 0 4px var(--sebe-funda), 0 0 2px var(--sebe-funda);
 }
 body .rotulo-talhao::before {
   display: none;
 }
 body .leaflet-control-attribution {
   font-size: 0.75rem;
-}
-
-/* Sobre verde escuro, o foco precisa de outra cor para aparecer */
-.escuro :focus-visible {
-  outline-color: var(--ipe);
-}
-.escuro .claro :focus-visible {
-  outline-color: var(--ring);
 }
 
 /* Enquanto o assistente consulta: três traços, como linhas de plantio */
@@ -277,4 +320,48 @@ body .leaflet-control-attribution {
 }
 .consultando > span:nth-child(3) {
   animation-delay: 0.4s;
+}
+
+/* ---------- Vidro ----------
+   Desfoca o que passa atrás e acende as bordas, como uma lente. Só vale a pena sobre
+   foto ou conteúdo que rola; sobre fundo liso vira um cartão comum. */
+:root,
+.creme {
+  --vidro: color-mix(in oklab, var(--folha) 66%, transparent);
+  --vidro-forte: color-mix(in oklab, var(--folha) 82%, transparent);
+  --vidro-solido: var(--folha);
+  --vidro-brilho: color-mix(in oklab, var(--folha) 95%, transparent);
+  --vidro-borda: color-mix(in oklab, var(--mata) 24%, transparent);
+  --vidro-sombra: color-mix(in oklab, var(--sebe-funda) 26%, transparent);
+}
+.sebe {
+  --vidro: color-mix(in oklab, var(--sebe) 46%, transparent);
+  --vidro-forte: color-mix(in oklab, var(--sebe-clara) 72%, transparent);
+  --vidro-solido: var(--sebe-clara);
+  --vidro-brilho: color-mix(in oklab, var(--creme) 50%, transparent);
+  --vidro-borda: color-mix(in oklab, var(--creme) 24%, transparent);
+  --vidro-sombra: color-mix(in oklab, var(--sebe-funda) 70%, transparent);
+}
+.vidro {
+  border: 1px solid var(--vidro-borda);
+  background: linear-gradient(160deg, var(--vidro-forte), var(--vidro) 45%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 var(--vidro-brilho),
+    inset 1px 0 0 -0.5px var(--vidro-brilho),
+    inset 0 -10px 18px -14px var(--vidro-brilho),
+    0 16px 36px -18px var(--vidro-sombra);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro {
+    background: var(--vidro-solido);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidro {
+    background: var(--vidro-solido);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }

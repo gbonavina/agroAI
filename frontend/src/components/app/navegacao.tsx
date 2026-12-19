@@ -25,8 +25,8 @@ function Itens({ atual }: { atual?: string }) {
         href={href}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          "inline-flex h-12 items-center rounded-lg px-2.5 font-semibold max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:h-11 sm:gap-2 sm:px-4",
-          ativo ? "bg-card text-mata" : "hover:bg-white/15",
+          "inline-flex h-12 items-center rounded-full px-2.5 font-semibold max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:h-11 sm:gap-2 sm:px-4",
+          ativo ? "bg-broto text-sebe-funda" : "hover:bg-white/15",
         )}
       >
         <Icone className="size-5" aria-hidden="true" />
@@ -49,7 +49,7 @@ async function sair() {
 export function Navegacao() {
   const { data: usuario } = useSWR("/users/me", buscar<Usuario>);
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 bg-mata px-3 text-white sm:gap-6 sm:px-5">
+    <header className="flex h-16 shrink-0 items-center gap-2 sebe bg-sebe px-3 text-creme sm:gap-6 sm:px-5">
       <Marca className="hidden sm:inline-flex [&_path:last-child]:stroke-mata" />
       <nav className="flex gap-1" aria-label="Principal">
         <Suspense fallback={<Itens />}>

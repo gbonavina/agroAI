@@ -12,8 +12,8 @@ export function ExemploResposta() {
   const { resposta, fontes } = EXEMPLOS[escolhida];
 
   return (
-    <div className="grid overflow-hidden rounded-lg border bg-card lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
-      <div role="group" aria-label="Escolha uma pergunta" className="flex flex-col divide-y bg-muted max-lg:border-b lg:border-r">
+    <div>
+      <div role="group" aria-label="Escolha uma pergunta" className="grid border-t border-foreground lg:grid-cols-3">
         {EXEMPLOS.map((e, i) => (
           <button
             key={e.pergunta}
@@ -23,22 +23,25 @@ export function ExemploResposta() {
               setEscolhida(i);
               setAtiva(1);
             }}
-            className="flex-1 cursor-pointer px-5 py-4 text-left text-lg leading-snug font-semibold transition-colors -outline-offset-4 hover:bg-brisa active:bg-brisa aria-pressed:bg-mata aria-pressed:text-folha sm:px-7 lg:text-xl"
+            className="cursor-pointer border-b px-4 py-5 text-left font-heading text-[1.375rem] leading-snug transition-colors -outline-offset-4 hover:bg-secondary active:bg-secondary aria-pressed:bg-sebe aria-pressed:text-creme sm:px-6 lg:border-r lg:py-7 lg:text-2xl lg:last:border-r-0"
           >
             {e.pergunta}
           </button>
         ))}
       </div>
-      <div className="grid gap-x-12 gap-y-8 p-5 sm:p-8 lg:min-h-[34rem] lg:p-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,21rem)]" aria-live="polite">
+      <div
+        className="grid gap-x-16 gap-y-10 bg-card p-5 sm:p-8 lg:min-h-[32rem] lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:p-12"
+        aria-live="polite"
+      >
         <Prosa
           texto={resposta}
           totalFontes={fontes.length}
           ativa={ativa}
           aoCitar={setAtiva}
-          className="text-lg leading-relaxed"
+          className="text-lg leading-relaxed lg:text-xl lg:leading-relaxed"
         />
         <div>
-          <h3 className="mb-3 text-xl font-semibold">De onde veio</h3>
+          <h3 className="mb-4 text-2xl">De onde veio</h3>
           <Fontes key={escolhida} fontes={fontes} ativa={ativa} aoEscolher={setAtiva} />
         </div>
       </div>

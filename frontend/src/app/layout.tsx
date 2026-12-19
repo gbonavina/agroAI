@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Schibsted_Grotesk } from "next/font/google";
+import { Manrope, Prata } from "next/font/google";
 import "./globals.css";
 
-const titulo = Schibsted_Grotesk({ variable: "--fonte-titulo", subsets: ["latin"] });
-// Atkinson Hyperlegible: desenhada para leitura difícil, como celular sob sol forte
-const texto = Atkinson_Hyperlegible_Next({ variable: "--fonte-texto", subsets: ["latin"] });
+const titulo = Prata({ variable: "--fonte-titulo", subsets: ["latin"], weight: "400" });
+const texto = Manrope({ variable: "--fonte-texto", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "AgroIA: lavoura no mapa, dúvidas com fonte", template: "%s | AgroIA" },

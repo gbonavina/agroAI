@@ -32,8 +32,8 @@ export function Fontes({
             >
               <span
                 className={cn(
-                  "mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded text-sm font-bold text-mata",
-                  aberta ? "bg-ipe" : "bg-brisa",
+                  "mt-0.5 inline-flex h-6 min-w-6 items-center justify-center rounded text-sm font-bold",
+                  aberta ? "bg-mata text-folha" : "bg-brisa text-link",
                 )}
               >
                 {n}
@@ -52,7 +52,7 @@ export function Fontes({
                   href={`${f.pdf_url}#page=${f.page}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="mt-3 inline-flex items-center gap-1.5 font-semibold text-mata underline underline-offset-4"
+                  className="mt-3 inline-flex items-center gap-1.5 font-semibold text-link underline underline-offset-4"
                 >
                   Abrir o PDF na página {f.page}
                   <ExternalLink className="size-4" aria-hidden="true" />

@@ -8,7 +8,7 @@ export default function LayoutConta({ children }: { children: React.ReactNode })
     <div className="grid min-h-svh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       <main className="flex flex-col px-5 py-6 sm:px-10">
         <Link href="/" aria-label="AgroIA, página inicial" className="w-fit">
-          <Marca className="text-mata" />
+          <Marca className="text-link" />
         </Link>
         <div className="mx-auto my-auto w-full max-w-sm py-12">{children}</div>
       </main>

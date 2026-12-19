@@ -89,7 +89,7 @@ export function SimuladorSafra() {
   }));
 
   return (
-    <div ref={caixa} className="claro overflow-hidden rounded-lg bg-card text-foreground">
+    <div ref={caixa} className="border bg-card text-foreground">
       <div className="p-4 sm:p-8">
         <CalendarioSafras linhas={linhas} hoje={hoje} base="2026-12-18" />
       </div>
@@ -112,7 +112,7 @@ export function SimuladorSafra() {
           }}
           aria-label="Dia do ano agrícola"
           aria-valuetext={formatarData(hoje)}
-          className="h-11 min-w-0 flex-1 cursor-grab accent-mata active:cursor-grabbing"
+          className="h-11 min-w-0 flex-1 cursor-grab accent-broto active:cursor-grabbing"
         />
         <output className="shrink-0 text-right font-semibold whitespace-nowrap tabular-nums sm:min-w-40 sm:text-lg">{formatarData(hoje)}</output>
       </div>

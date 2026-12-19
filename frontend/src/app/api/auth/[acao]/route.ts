@@ -68,6 +68,9 @@ export async function POST(request: NextRequest, ctx: RouteContext<"/api/auth/[a
   if (typeof corpo?.email !== "string" || typeof corpo?.password !== "string") {
     return erro("Informe e-mail e senha.", 422);
   }
+  if (acao === "criar-conta" && corpo.password !== corpo.password_confirmation) {
+    return erro("As senhas não são iguais.", 422);
+  }
   const credenciais = { email: corpo.email, password: corpo.password };
   try {
     return await (acao === "entrar" ? entrar(credenciais) : criarConta(credenciais));

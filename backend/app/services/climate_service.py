@@ -12,7 +12,8 @@ _profile = TypeAdapter(ClimateProfile)
 async def get_cached_climate_profile(redis: Redis, lat: float, lon: float) -> ClimateProfile:
     last_year = last_complete_year()
     # com o ano na chave, a virada do ano não devolve o período antigo
-    key = f"climate-profile:{last_year}:{lat:.2f}:{lon:.2f}"
+    # v3: mude a versão quando os campos do perfil mudarem, senão o cache antigo não é lido
+    key = f"climate-profile:v3:{last_year}:{lat:.2f}:{lon:.2f}"
     if cached := await read_cache(redis, key):
         return _profile.validate_json(cached)
     profile = await get_climate_profile(lat, lon, last_year)

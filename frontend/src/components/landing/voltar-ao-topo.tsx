@@ -19,7 +19,7 @@ export function VoltarAoTopo() {
       // a rolagem suave vem do CSS do html, que respeita quem pede menos movimento
       onClick={() => window.scrollTo({ top: 0 })}
       className={cn(
-        "fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border border-folha/40 bg-mata text-folha transition-[opacity,translate,background-color] duration-200 hover:bg-mata-funda sm:right-8 sm:bottom-8",
+        "fixed right-4 bottom-4 z-40 flex size-12 cursor-pointer items-center justify-center rounded-full border border-input bg-sebe-funda text-creme transition-[opacity,translate,background-color] duration-200 hover:bg-mata sm:right-8 sm:bottom-8",
         !visivel && "invisible translate-y-6 opacity-0",
       )}
     >

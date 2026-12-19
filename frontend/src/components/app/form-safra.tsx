@@ -1,11 +1,14 @@
 "use client";
 
 import { useState, type SubmitEvent } from "react";
-import { Aviso, Campo, Selecao } from "@/components/campo";
+import { Aviso, Campo } from "@/components/campo";
+import { Selecao } from "@/components/selecao";
 import { Button } from "@/components/ui/button";
 import { enviar, mensagemDe } from "@/lib/api";
 import { hojeIso } from "@/lib/datas";
 import { CULTURAS, LISTA_CULTURAS, type Safra } from "@/lib/tipos";
+
+const OPCOES = LISTA_CULTURAS.map((c) => ({ value: c, label: CULTURAS[c], cor: `var(--${c})` }));
 
 /** `caminho` é a coleção de safras do talhão. */
 export function FormSafra({ caminho, safra, aoSalvar }: { caminho: string; safra?: Safra; aoSalvar: () => void }) {
@@ -31,10 +34,7 @@ export function FormSafra({ caminho, safra, aoSalvar }: { caminho: string; safra
 
   return (
     <form onSubmit={salvar} className="space-y-4">
-      <Selecao rotulo="Cultura" name="crop" defaultValue={safra?.crop ?? ""} required>
-        <option value="" disabled>Escolha</option>
-        {LISTA_CULTURAS.map((c) => <option key={c} value={c}>{CULTURAS[c]}</option>)}
-      </Selecao>
+      <Selecao rotulo="Cultura" name="crop" opcoes={OPCOES} vazio="Escolha" defaultValue={safra?.crop} required />
       <Campo rotulo="Plantio" name="planting_date" type="date" value={plantio} onChange={(e) => setPlantio(e.target.value)} required />
       <Campo
         rotulo="Previsão de colheita"

@@ -22,11 +22,11 @@ export function Topo() {
   return (
     <div
       className={cn(
-        "escuro fixed inset-x-0 top-0 z-50 text-folha transition-colors duration-200",
-        rolou && "bg-mata-funda",
+        "sebe fixed inset-x-0 top-0 z-50 text-creme transition-colors duration-200",
+        rolou && "bg-sebe-funda",
       )}
     >
-      <nav className="mx-auto flex h-18 w-full max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16" aria-label="Principal">
+      <nav className="mx-auto flex h-20 w-full max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16" aria-label="Principal">
         <a href="#" aria-label="AgroIA, voltar ao topo">
           <Marca />
         </a>
@@ -35,14 +35,14 @@ export function Topo() {
             <a
               key={href}
               href={href}
-              className="hidden h-11 items-center px-3 font-semibold decoration-ipe decoration-2 underline-offset-8 hover:underline md:inline-flex"
+              className="hidden h-11 items-center px-3 font-semibold decoration-broto decoration-1 underline-offset-8 hover:underline md:inline-flex"
             >
               {nome}
             </a>
           ))}
           <Link
             href="/entrar"
-            className={cn(buttonVariants({ variant: "outline" }), "ml-2 border-folha/60 bg-transparent hover:bg-folha hover:text-mata")}
+            className={cn(buttonVariants({ variant: "outline" }), "ml-2 border-broto bg-transparent text-broto hover:bg-broto hover:text-sebe-funda")}
           >
             Entrar
           </Link>

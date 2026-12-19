@@ -28,43 +28,44 @@ const PERGUNTAS: Record<Cultura, string[]> = {
 
 export function Acervo() {
   return (
-    <Tabs.Root defaultValue="soja">
-      <Tabs.List aria-label="Culturas" className="flex overflow-x-auto border-b">
+    <Tabs.Root
+      defaultValue="soja"
+      orientation="vertical"
+      className="grid gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]"
+    >
+      <Tabs.List aria-label="Culturas" className="flex border-broto max-lg:overflow-x-auto max-lg:border-b lg:flex-col lg:border-t">
         {LISTA_CULTURAS.map((c) => (
           <Tabs.Tab
             key={c}
             value={c}
-            className="-mb-px h-13 shrink-0 cursor-pointer border-b-3 border-transparent px-4 text-lg font-semibold text-muted-foreground transition-colors -outline-offset-4 hover:text-foreground data-[active]:border-mata data-[active]:text-mata sm:px-6 sm:text-xl"
+            className="shrink-0 cursor-pointer px-4 py-3 text-left font-heading text-2xl leading-tight text-muted-foreground transition-colors -outline-offset-4 hover:text-foreground data-[active]:text-broto sm:text-3xl lg:flex-1 lg:border-b lg:px-0 lg:text-[3.5rem]"
           >
             {CULTURAS[c]}
           </Tabs.Tab>
         ))}
       </Tabs.List>
       {LISTA_CULTURAS.map((c) => (
-        <Tabs.Panel key={c} value={c} className="mt-8 grid gap-8 outline-offset-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
-          <div className="flex flex-col">
-            <div className="relative min-h-64 flex-1 overflow-hidden rounded-lg bg-brisa sm:min-h-80">
-              <Image src={FOTOS[c].src} alt={FOTOS[c].alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-            </div>
-            <div className="mt-5">
-              <p className="font-semibold">Perguntas que este acervo responde</p>
-              <ul className="mt-2 space-y-1 text-muted-foreground">
-                {PERGUNTAS[c].map((p) => <li key={p}>{p}</li>)}
-              </ul>
-            </div>
+        <Tabs.Panel key={c} value={c} className="outline-offset-8">
+          <div className="relative h-64 overflow-hidden bg-card sm:h-96 lg:h-[30rem]">
+            <Image src={FOTOS[c].src} alt={FOTOS[c].alt} fill sizes="(min-width: 1024px) 60vw, 100vw" className="object-cover" />
           </div>
-          <ul className="divide-y border-y">
+          <p className="mt-5 max-w-[70ch] text-muted-foreground">
+            Perguntas que este acervo responde: {PERGUNTAS[c].join(" ")}
+          </p>
+          <ul className="mt-8 border-t">
             {ACERVO[c].map((p) => (
-              <li key={p.url}>
+              <li key={p.url} className="border-b">
                 <a
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="group grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[4.5rem_minmax(0,1fr)]"
+                  className="group grid gap-x-8 gap-y-1 py-5 sm:grid-cols-[5rem_minmax(0,1fr)]"
                 >
-                  <span className="font-heading text-xl font-semibold text-mata tabular-nums">{p.ano}</span>
+                  <span className="font-heading text-2xl text-link tabular-nums">{p.ano}</span>
                   <span>
-                    <span className="block text-lg leading-snug font-semibold underline-offset-4 group-hover:underline">{p.titulo}</span>
+                    <span className="block text-lg leading-snug font-semibold decoration-broto decoration-1 underline-offset-4 group-hover:underline">
+                      {p.titulo}
+                    </span>
                     <span className="mt-1 block text-muted-foreground">{p.unidade}, {p.serie}</span>
                   </span>
                 </a>

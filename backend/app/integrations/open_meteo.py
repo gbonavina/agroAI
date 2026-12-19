@@ -1,9 +1,12 @@
+from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date, datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import httpx
+
+from app.core.water_balance import thornthwaite_pet, water_deficit
 
 BASE_URL = "https://api.open-meteo.com/v1/forecast"
 ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
@@ -29,6 +32,7 @@ CURRENT_VARS = [
     "soil_temperature_0cm",
     "soil_temperature_6cm",
 ]
+ARCHIVE_VARS = ["precipitation_sum", "temperature_2m_mean", "et0_fao_evapotranspiration"]
 
 PROFILE_YEARS = 5
 # com mais dias sem dado do que isso, o total do ano sairia baixo demais
@@ -68,6 +72,10 @@ class CurrentConditions:
 class ClimateProfile:
     annual_rain_mm: dict[int, float | None]  # None: ano com dados demais faltando
     mean_annual_rain_mm: float
+    mean_temp: float | None
+    monthly_rain_mm: list[float]  # média de cada mês, de janeiro a dezembro
+    monthly_et0_mm: list[float] | None
+    monthly_deficit_mm: list[float] | None  # Thornthwaite-Mather, não usa a ET0
     elevation_m: float | None
 
 
@@ -131,8 +139,43 @@ async def get_current_conditions(lat: float, lon: float) -> CurrentConditions:
     )
 
 
+def _usable_days(
+    daily: dict[str, Any], variable: str, years: range
+) -> dict[int, list[tuple[date, float]]]:
+    """Dias com dado de cada ano, sem os anos em que faltam dias demais."""
+    by_year: dict[int, list[tuple[date, float]]] = {year: [] for year in years}
+    for text, value in zip(daily["time"], daily[variable], strict=True):
+        if value is not None:
+            day = date.fromisoformat(text)
+            by_year[day.year].append((day, value))
+    return {
+        year: days
+        for year, days in by_year.items()
+        if (date(year + 1, 1, 1) - date(year, 1, 1)).days - len(days) <= MAX_MISSING_DAYS
+    }
+
+
+def _monthly_means(by_year: dict[int, list[tuple[date, float]]]) -> list[float]:
+    """Média diária de cada mês, de janeiro a dezembro."""
+    means = []
+    for month in range(1, 13):
+        values = [v for days in by_year.values() for day, v in days if day.month == month]
+        means.append(sum(values) / len(values))
+    return means
+
+
+def _monthly_totals(by_year: dict[int, list[tuple[date, float]]]) -> list[float]:
+    """Total médio de cada mês, de janeiro a dezembro."""
+    totals = []
+    for month, mean in enumerate(_monthly_means(by_year), start=1):
+        # média diária x dias do mês: um dia sem dado não conta como zero
+        length = sum(monthrange(year, month)[1] for year in by_year) / len(by_year)
+        totals.append(round(mean * length, 1))
+    return totals
+
+
 async def get_climate_profile(lat: float, lon: float, last_year: int) -> ClimateProfile:
-    """Chuva anual dos 5 anos que terminam em last_year, pela Historical Weather API."""
+    """Clima dos 5 anos que terminam em last_year, pela Historical Weather API."""
     years = range(last_year - PROFILE_YEARS + 1, last_year + 1)
     # são ~1800 dias: demora mais que a previsão
     data = await _get(
@@ -140,26 +183,27 @@ async def get_climate_profile(lat: float, lon: float, last_year: int) -> Climate
         lat,
         lon,
         timeout=15,
-        daily="precipitation_sum",
+        daily=",".join(ARCHIVE_VARS),
         start_date=f"{years[0]}-01-01",
         end_date=f"{last_year}-12-31",
     )
-    rain_by_year: dict[int, list[float | None]] = {year: [] for year in years}
-    daily = data["daily"]
-    for day, rain in zip(daily["time"], daily["precipitation_sum"], strict=True):
-        rain_by_year[date.fromisoformat(day).year].append(rain)
-
-    annual: dict[int, float | None] = {}
-    for year, days in rain_by_year.items():
-        known = [rain for rain in days if rain is not None]
-        expected = (date(year + 1, 1, 1) - date(year, 1, 1)).days
-        annual[year] = round(sum(known), 1) if expected - len(known) <= MAX_MISSING_DAYS else None
-
-    totals = [total for total in annual.values() if total is not None]
-    if not totals:
+    rain, temp, et0 = (_usable_days(data["daily"], variable, years) for variable in ARCHIVE_VARS)
+    if not rain:
         raise ValueError("a Open-Meteo não devolveu nenhum ano completo de chuva")
+
+    annual = {year: round(sum(v for _, v in days), 1) for year, days in rain.items()}
+    temps = [v for days in temp.values() for _, v in days]
+    monthly_rain = _monthly_totals(rain)
+    deficit = None
+    if temp:
+        pet = thornthwaite_pet(_monthly_means(temp), lat)
+        deficit = [round(mm, 1) for mm in water_deficit(monthly_rain, pet)]
     return ClimateProfile(
-        annual_rain_mm=annual,
-        mean_annual_rain_mm=round(sum(totals) / len(totals), 1),
+        annual_rain_mm={year: annual.get(year) for year in years},
+        mean_annual_rain_mm=round(sum(annual.values()) / len(annual), 1),
+        mean_temp=round(sum(temps) / len(temps), 1) if temps else None,
+        monthly_rain_mm=monthly_rain,
+        monthly_et0_mm=_monthly_totals(et0) if et0 else None,
+        monthly_deficit_mm=deficit,
         elevation_m=data.get("elevation"),
     )

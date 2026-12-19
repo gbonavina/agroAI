@@ -11,7 +11,7 @@ export default function CriarConta() {
       <FormConta acao="criar-conta" />
       <p className="mt-6">
         Já tem conta?{" "}
-        <Link href="/entrar" className="font-semibold text-mata underline underline-offset-4">Entrar</Link>
+        <Link href="/entrar" className="font-semibold text-link underline underline-offset-4">Entrar</Link>
       </p>
     </>
   );
