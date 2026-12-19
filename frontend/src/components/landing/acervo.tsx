@@ -5,11 +5,11 @@ import Image, { type StaticImageData } from "next/image";
 import { PlantaIcone } from "@/components/planta";
 import { ACERVO } from "@/lib/acervo";
 import { CULTURAS, LISTA_CULTURAS, type Cultura } from "@/lib/tipos";
-import cafe from "../../../public/imagens/cafe.jpg";
-import cana from "../../../public/imagens/cana.jpg";
-import laranja from "../../../public/imagens/laranja.jpg";
-import milho from "../../../public/imagens/milho.jpg";
-import soja from "../../../public/imagens/soja.jpg";
+import cafe from "../../../public/imagens/cafe.webp";
+import cana from "../../../public/imagens/cana.webp";
+import laranja from "../../../public/imagens/laranja.webp";
+import milho from "../../../public/imagens/milho.webp";
+import soja from "../../../public/imagens/soja.webp";
 
 const FOTOS: Record<Cultura, { src: StaticImageData; alt: string }> = {
   soja: { src: soja, alt: "Lavoura de soja até o horizonte em Brasnorte, Mato Grosso" },

@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { PlantaIcone } from "@/components/planta";
 import { formatarHa } from "@/lib/geo";
 import { CULTURAS, LISTA_CULTURAS, type Cultura } from "@/lib/tipos";
-import fundo from "../../../public/imagens/talhoes-lem.jpg";
+import fundo from "../../../public/imagens/talhoes-lem.webp";
 
 // Recorte de 1200 x 800 px do mosaico Sentinel-2 no zoom 14, perto de Luís Eduardo
 // Magalhães (BA), latitude -12,2°. A essa latitude cada pixel mede 9,34 m no terreno.

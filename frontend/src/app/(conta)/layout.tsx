@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Marca } from "@/components/marca";
-import talhoes from "../../../public/imagens/talhoes-lem.jpg";
+import talhoes from "../../../public/imagens/talhoes-lem.webp";
 
 export default function LayoutConta({ children }: { children: React.ReactNode }) {
   return (

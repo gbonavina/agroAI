@@ -10,7 +10,7 @@ import { buttonVariants } from "@/components/ui/button";
 import { useMenosMovimento } from "@/lib/movimento";
 import { LISTA_CULTURAS, type Cultura } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
-import solo from "../../../public/imagens/solo.jpg";
+import solo from "../../../public/imagens/solo.webp";
 
 type Pe = { id: number; x: number; y: number; cultura: Cultura };
 const MAXIMO = 80;
