@@ -106,8 +106,9 @@ def get_assistant_service(
     db: AsyncSession = Depends(get_db),
     llm: BaseChatModel = Depends(get_chat_model),
     rag: RagService = Depends(get_rag_service),
+    redis: Redis = Depends(get_redis),
 ) -> AssistantService:
-    return AssistantService(llm, rag, db)
+    return AssistantService(llm, rag, db, redis)
 
 
 def get_question_limiter(redis: Redis = Depends(get_redis)) -> QuestionLimiter:

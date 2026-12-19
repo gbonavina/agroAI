@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from app.ai.agent.tools import make_tools
 from app.core.config import settings
+from app.core.redis import get_redis
 from app.integrations.open_meteo import get_daily_forecast
 from app.models.farm import Farm
 from app.models.field import Field
@@ -44,7 +45,7 @@ async def main() -> None:
             select(Field.id).join(Farm).where(Farm.owner_id != user.id).limit(1)
         )).scalar_one_or_none()
 
-        _, weather_tool = make_tools(user, session)
+        _, weather_tool, *_ = make_tools(user, session, get_redis())
 
         # 2. O que o modelo vai ver sobre a ferramenta
         print("\n=== 2. Schema da ferramenta ===")

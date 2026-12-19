@@ -72,7 +72,7 @@ async def db_session(database_url: URL) -> AsyncIterator[AsyncSession]:
 async def redis() -> AsyncIterator[Redis]:
     """Redis sem o que outros testes deixaram."""
     async with Redis.from_url(TEST_REDIS_URL) as connection:
-        patterns = ("question-limit:*", "forecast:*", "municipality-center:*")
+        patterns = ("question-limit:*", "forecast:*", "municipality-center:*", "climate-profile:*")
         keys = [key for p in patterns async for key in connection.scan_iter(p)]
         if keys:
             await connection.delete(*keys)

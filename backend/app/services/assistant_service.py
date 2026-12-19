@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langgraph.graph.state import CompiledStateGraph
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.agent.graph import build_agent
@@ -37,10 +38,13 @@ class AnswerStream:
 class AssistantService:
     """Responde com o agente, que consulta os talhões, o clima e as publicações."""
 
-    def __init__(self, llm: BaseChatModel, rag: RagService, session: AsyncSession):
+    def __init__(
+        self, llm: BaseChatModel, rag: RagService, session: AsyncSession, redis: Redis
+    ):
         self.llm = llm
         self.rag = rag
         self.session = session
+        self.redis = redis
 
     async def ask(
         self,
@@ -68,7 +72,10 @@ class AssistantService:
         completas e, se algo falhar, a rota ainda pode responder com um status de erro.
         """
         sources: list[SearchResult] = []
-        tools = [*make_tools(user, self.session), make_search_tool(self.rag, k, crop, sources)]
+        tools = [
+            *make_tools(user, self.session, self.redis),
+            make_search_tool(self.rag, k, crop, sources),
+        ]
         chunks = self._run(build_agent(tools, self.llm), question, history)
 
         first = await anext(chunks, None)

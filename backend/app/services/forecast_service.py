@@ -6,8 +6,8 @@ from typing import Literal
 import httpx
 from pydantic import TypeAdapter
 from redis.asyncio import Redis
-from redis.exceptions import RedisError
 
+from app.core.cache import read_cache, write_cache
 from app.integrations.ibge import get_municipality_center, normalize
 from app.integrations.open_meteo import DailyForecast, get_daily_forecast
 from app.models.farm import Farm
@@ -54,33 +54,19 @@ class ForecastService:
     async def _forecast(self, lat: float, lon: float) -> list[DailyForecast]:
         # 2 casas são ~1 km, mais fino que a grade da previsão
         key = f"forecast:{lat:.2f}:{lon:.2f}"
-        if cached := await self._read(key):
+        if cached := await read_cache(self.redis, key):
             return _days.validate_json(cached)
         days = await get_daily_forecast(lat, lon)
-        await self._write(key, _days.dump_json(days), FORECAST_TTL_SECONDS)
+        await write_cache(self.redis, key, _days.dump_json(days), FORECAST_TTL_SECONDS)
         return days
 
     async def _municipality(self, farm: Farm) -> tuple[float, float]:
         key = f"municipality-center:{farm.state}:{normalize(farm.municipality)}"
-        if cached := await self._read(key):
+        if cached := await read_cache(self.redis, key):
             lat, lon = json.loads(cached)
             return lat, lon
         center = await get_municipality_center(farm.state, farm.municipality)
         if center is None:
             raise FarmLocationUnknown()
-        await self._write(key, json.dumps(center), CENTER_TTL_SECONDS)
+        await write_cache(self.redis, key, json.dumps(center), CENTER_TTL_SECONDS)
         return center
-
-    # sem o Redis a previsão fica mais lenta, mas continua funcionando
-    async def _read(self, key: str) -> bytes | None:
-        try:
-            return await self.redis.get(key)
-        except RedisError as error:
-            logger.warning("Cache da previsão indisponível", exc_info=error)
-            return None
-
-    async def _write(self, key: str, value: str | bytes, ttl: int) -> None:
-        try:
-            await self.redis.set(key, value, ex=ttl)
-        except RedisError as error:
-            logger.warning("Cache da previsão indisponível", exc_info=error)

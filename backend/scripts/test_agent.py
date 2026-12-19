@@ -7,10 +7,11 @@ from app.ai.agent.graph import build_agent
 from app.ai.agent.tools import make_tools
 from app.ai.prompts import AGENT_SYSTEM_PROMPT
 from app.core.config import settings
+from app.core.redis import get_redis
 from app.models.user import User
 
 EMAIL = "user@example.com"
-PERGUNTA = "Vai chover no talhão 1 essa semana? Dá pra pulverizar quando?"  # use o nome de um talhão seu
+PERGUNTA = "Como está o tempo agora no talhão 1 e quanto chove por ano lá?"  # use o nome de um talhão seu
 
 
 async def main() -> None:
@@ -19,7 +20,7 @@ async def main() -> None:
 
     async with Session() as session:
         user = (await session.execute(select(User).where(User.email == EMAIL))).scalar_one()
-        agent = build_agent(make_tools(user, session))
+        agent = build_agent(make_tools(user, session, get_redis()))
 
         inputs = {"messages": [("system", AGENT_SYSTEM_PROMPT), ("user", PERGUNTA)]}
         async for update in agent.astream(inputs, config={"recursion_limit": 10}, stream_mode="updates"):
@@ -30,7 +31,7 @@ async def main() -> None:
                     for call in msg.tool_calls:
                         print(f"pede ferramenta: {call['name']}({call['args']})")
                 else:
-                    print(msg.content)
+                    print(msg.text)
 
     await engine.dispose()
 
