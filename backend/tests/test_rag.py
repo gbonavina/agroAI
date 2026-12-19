@@ -5,11 +5,14 @@ from typing import Any
 import httpx
 import pytest
 from httpx import AsyncClient
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessageChunk, BaseMessage, ToolMessage
+from langchain_core.outputs import ChatGenerationChunk
 from openai import APIConnectionError, AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.llm import OpenAILLMProvider
-from app.api.deps import get_embedding_provider, get_llm_provider
+from app.api.deps import get_chat_model, get_embedding_provider
 from app.core.security import create_access_token
 from app.main import app
 from app.models.document import Document
@@ -20,6 +23,7 @@ from app.models.user import User
 URL = "/api/v1/rag/ask"
 STREAM_URL = f"{URL}/stream"
 QUESTION = {"question": "Como controlar a broca-do-café?"}
+ANSWER = "Controle com 3% de frutos brocados [1]."
 
 
 def vector(x: float, y: float) -> list[float]:
@@ -34,40 +38,54 @@ class FakeEmbedder:
         return [vector(1, 0) for _ in texts]
 
 
-class FakeLLM:
-    model = "fake"
-    reasoning_effort = "low"
+class FakeLLM(BaseChatModel):
+    """Pede uma ferramenta (por padrão, a busca com a pergunta) e depois responde."""
 
-    def __init__(self) -> None:
-        self.prompts: list[str] = []
-        self.error: Exception | None = None
-        self.error_midway: Exception | None = None
+    tool_call: tuple[str, dict[str, Any]] | None = None
+    always_call_tool: bool = False
+    prompts: list[str] = []  # o que cada ferramenta devolveu ao modelo
+    received: list[list[BaseMessage]] = []  # as mensagens de cada chamada
+    error: Exception | None = None
+    error_midway: Exception | None = None
 
-    async def generate(self, system: str, user: str) -> str:
-        self.prompts.append(user)
+    @property
+    def _llm_type(self) -> str:
+        return "fake"
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> Any:
+        return self.bind(**kwargs)
+
+    def _generate(self, *args: Any, **kwargs: Any) -> Any:
+        raise NotImplementedError
+
+    async def _astream(
+        self, messages: list[BaseMessage], *args: Any, tool_choice: str | None = None, **kwargs: Any
+    ) -> AsyncIterator[ChatGenerationChunk]:
+        self.received.append(messages)
         if self.error:
             raise self.error
-        return "Controle com 3% de frutos brocados [1]."
-
-    async def generate_stream(self, system: str, user: str) -> AsyncIterator[str]:
-        text = await self.generate(system, user)
-        return self._chunks(text)
-
-    async def _chunks(self, text: str) -> AsyncIterator[str]:
-        yield text[:10]
+        last = messages[-1]
+        if isinstance(last, ToolMessage):
+            self.prompts.append(str(last.content))
+        if tool_choice != "none" and (self.always_call_tool or not isinstance(last, ToolMessage)):
+            name, args_ = self.tool_call or ("search_publications", {"query": last.content})
+            call = {"name": name, "args": json.dumps(args_), "id": f"c{len(messages)}", "index": 0}
+            yield ChatGenerationChunk(message=AIMessageChunk("", tool_call_chunks=[call]))
+            return
+        yield ChatGenerationChunk(message=AIMessageChunk(ANSWER[:10]))
         if self.error_midway:
             raise self.error_midway
-        yield text[10:]
+        yield ChatGenerationChunk(message=AIMessageChunk(ANSWER[10:]))
 
 
 @pytest.fixture
 def llm() -> Iterator[FakeLLM]:
     fake = FakeLLM()
     app.dependency_overrides[get_embedding_provider] = FakeEmbedder
-    app.dependency_overrides[get_llm_provider] = lambda: fake
+    app.dependency_overrides[get_chat_model] = lambda: fake
     yield fake
     app.dependency_overrides.pop(get_embedding_provider, None)
-    app.dependency_overrides.pop(get_llm_provider, None)
+    app.dependency_overrides.pop(get_chat_model, None)
 
 
 @pytest.fixture
@@ -112,7 +130,6 @@ async def test_answers_with_numbered_sources(
     assert body["answer"] == "Controle com 3% de frutos brocados [1]."
     assert len(body["sources"]) == 5
     [prompt] = llm.prompts
-    assert QUESTION["question"] in prompt
     # o [n] citado na resposta é a posição da fonte na lista
     for n, source in enumerate(body["sources"], start=1):
         block = prompt.split(f"[{n}] ")[1].split("\n\n")[0]
@@ -131,7 +148,7 @@ async def test_filters_by_crop(
 
 
 @pytest.mark.parametrize("has_distant_chunk", [False, True])
-async def test_without_relevant_source_does_not_call_llm(
+async def test_without_relevant_source_tells_the_model(
     client: AsyncClient,
     db_session: AsyncSession,
     headers: dict[str, str],
@@ -145,8 +162,8 @@ async def test_without_relevant_source_does_not_call_llm(
 
     assert response.status_code == 200
     assert response.json()["sources"] == []
-    assert response.json()["answer"].startswith("Não encontrei")
-    assert llm.prompts == []
+    [prompt] = llm.prompts
+    assert prompt.startswith("Nenhum trecho relevante")
 
 
 async def test_openai_failure_returns_503(
@@ -198,16 +215,14 @@ async def test_stream_delivers_same_answer_as_ask(
     assert llm.prompts[0] == llm.prompts[1]
 
 
-async def test_stream_without_relevant_source_does_not_call_llm(
+async def test_stream_without_relevant_source_sends_no_sources(
     client: AsyncClient, headers: dict[str, str], llm: FakeLLM
 ) -> None:
     response = await client.post(STREAM_URL, json=QUESTION, headers=headers)
 
-    _, sources, token, done = parse_events(response.text)
-    assert sources == ("sources", [])
-    assert token[1]["text"].startswith("Não encontrei")
-    assert done[0] == "done"
-    assert llm.prompts == []
+    events = parse_events(response.text)
+    assert events[1] == ("sources", [])
+    assert events[-1][0] == "done"
 
 
 async def test_stream_failure_before_first_token_returns_503(

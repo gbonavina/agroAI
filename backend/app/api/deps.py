@@ -2,6 +2,7 @@ from functools import lru_cache
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from langchain_core.language_models import BaseChatModel
 from openai import AsyncOpenAI
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -31,8 +32,8 @@ from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
 from app.services.question_limiter import QuestionLimiter
 from app.services.rag_service import RagService
-from app.ai.llm import OpenAILLMProvider
-from app.ai.llm_provider import LLMProvider
+from app.services.assistant_service import AssistantService
+from app.ai.agent.graph import make_llm
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -82,18 +83,24 @@ def get_embedding_provider(
     return OpenAIEmbeddingProvider(client)
 
 
-def get_llm_provider(
-    client: AsyncOpenAI = Depends(get_openai_client),
-) -> LLMProvider:
-    return OpenAILLMProvider(client, settings.llm_model, settings.llm_reasoning_effort)
+@lru_cache
+def get_chat_model() -> BaseChatModel:
+    return make_llm()
 
 
 def get_rag_service(
     db: AsyncSession = Depends(get_db),
-    llm: LLMProvider = Depends(get_llm_provider),
     embedder: EmbeddingProvider = Depends(get_embedding_provider),
 ) -> RagService:
-    return RagService(embedder, llm, ChunkRepository(db), settings.rag_max_distance)
+    return RagService(embedder, ChunkRepository(db), settings.rag_max_distance)
+
+
+def get_assistant_service(
+    db: AsyncSession = Depends(get_db),
+    llm: BaseChatModel = Depends(get_chat_model),
+    rag: RagService = Depends(get_rag_service),
+) -> AssistantService:
+    return AssistantService(llm, rag, db)
 
 
 def get_question_limiter(redis: Redis = Depends(get_redis)) -> QuestionLimiter:

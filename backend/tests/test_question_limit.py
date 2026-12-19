@@ -6,7 +6,7 @@ from httpx import AsyncClient
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_embedding_provider, get_llm_provider, get_question_limiter
+from app.api.deps import get_chat_model, get_embedding_provider, get_question_limiter
 from app.core.redis import get_redis
 from app.core.security import create_access_token
 from app.main import app
@@ -14,6 +14,7 @@ from app.models.document_chunk import EMBEDDING_DIM
 from app.models.user import User
 from app.services.exceptions import QuestionLimitReached
 from app.services.question_limiter import QuestionLimiter
+from tests.test_rag import FakeLLM
 
 BODY = {"question": "Como controlar a broca-do-café?"}
 ROUTES = ["/api/v1/rag/ask", "/api/v1/rag/ask/stream", "/api/v1/rag/search"]
@@ -33,11 +34,10 @@ class CountingEmbedder:
 def embedder() -> Iterator[CountingEmbedder]:
     fake = CountingEmbedder()
     app.dependency_overrides[get_embedding_provider] = lambda: fake
-    # sem trechos no banco, o modelo nunca é chamado
-    app.dependency_overrides[get_llm_provider] = lambda: None
+    app.dependency_overrides[get_chat_model] = lambda: FakeLLM()
     yield fake
     app.dependency_overrides.pop(get_embedding_provider, None)
-    app.dependency_overrides.pop(get_llm_provider, None)
+    app.dependency_overrides.pop(get_chat_model, None)
 
 
 @pytest.fixture

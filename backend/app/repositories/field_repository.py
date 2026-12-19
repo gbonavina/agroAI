@@ -1,7 +1,26 @@
-from sqlalchemy import Select, select, func
+from collections.abc import Sequence
+from datetime import date
+from typing import NamedTuple
+
+from sqlalchemy import Select, and_, select, func
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.field import Field
+from app.models.farm import Farm
+from app.models.enum import Crop
+from app.models.season import Season
+
+class FieldLocation(NamedTuple):
+    name: str
+    lat: float
+    lon: float
+
+class FieldSummary(NamedTuple):
+    id: int
+    name: str
+    farm_name: str
+    area_ha: float
+    crop: Crop | None 
 
 class FieldRepository:
     def __init__(self, session: AsyncSession):
@@ -45,3 +64,35 @@ class FieldRepository:
     async def delete(self, field: Field) -> None: 
         await self.session.delete(field)
         await self.session.commit()
+
+    async def get_location(self, field_id: int, owner_id: int) -> FieldLocation | None:
+        """Centroide do talhão, só se ele pertencer ao usuário (via fazenda)."""
+        centroid = func.ST_Centroid(Field.geom)
+        stmt = (
+            select(Field.name, func.ST_Y(centroid), func.ST_X(centroid))  # Y = lat, X = lon
+            .join(Farm, Field.farm_id == Farm.id)
+            .where(Field.id == field_id, Farm.owner_id == owner_id)
+        )
+        row = (await self.session.execute(stmt)).first()
+        return FieldLocation(*row) if row else None
+
+    async def list_for_owner(self, owner_id: int) -> Sequence[FieldSummary]:
+        """Todos os talhões do usuário, com a fazenda e a cultura da safra em andamento."""
+        today = date.today()
+        stmt = (
+            select(Field.id, Field.name, Farm.name, Field.area_ha, Season.crop)
+            .join(Farm, Field.farm_id == Farm.id)
+            .outerjoin(
+                Season,
+                and_(
+                    Season.field_id == Field.id,
+                    Season.planting_date <= today,
+                    Season.harvest_date.is_(None),
+                ),
+            )
+            .where(Farm.owner_id == owner_id)
+            .order_by(Field.id, Season.planting_date.desc())
+            .distinct(Field.id)
+        )
+        rows = (await self.session.execute(stmt)).all()
+        return [FieldSummary(*row) for row in rows]

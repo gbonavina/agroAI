@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, History, Plus, Square } from "lucide-react";
+import { ArrowUp, CloudRain, History, Plus, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -27,7 +27,8 @@ import { cn } from "@/lib/utils";
 
 const POR_PAGINA = 30;
 
-const SUGESTOES: { texto: string; cultura: Cultura }[] = [
+const SUGESTOES: { texto: string; cultura: Cultura | "" }[] = [
+  { texto: "Vai chover nos meus talhões esta semana?", cultura: "" },
   { texto: "Como controlar a broca-do-café?", cultura: "cafe" },
   { texto: "Como manejar a cigarrinha-do-milho?", cultura: "milho" },
   { texto: "Quais nematoides mais atacam a soja?", cultura: "soja" },
@@ -233,7 +234,8 @@ export function Perguntas() {
               <div className="max-w-2xl pt-4 sm:pt-12">
                 <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">O que você quer saber da lavoura?</h1>
                 <p className="mt-4 text-lg text-muted-foreground">
-                  A busca usa publicações da Embrapa sobre soja, milho, café, cana e laranja.
+                  Pergunte sobre soja, milho, café, cana e laranja, com base em publicações da Embrapa, ou sobre a
+                  previsão do tempo nos seus talhões.
                 </p>
                 <ul className="mt-8 divide-y border-y">
                   {SUGESTOES.map((s, i) => (
@@ -247,7 +249,11 @@ export function Perguntas() {
                         onClick={() => perguntar(s.texto, s.cultura)}
                         className="flex w-full cursor-pointer items-center gap-3 py-3 text-left text-lg font-semibold text-mata transition-all hover:bg-brisa hover:pl-3"
                       >
-                        <PlantaIcone cultura={s.cultura} className="h-9" />
+                        {s.cultura ? (
+                          <PlantaIcone cultura={s.cultura} className="h-9" />
+                        ) : (
+                          <CloudRain className="size-9" strokeWidth={1.5} aria-hidden="true" />
+                        )}
                         {s.texto}
                       </button>
                     </li>
@@ -372,7 +378,7 @@ function Resposta({ texto, fontes, status }: { texto: string; fontes: Fonte[]; s
         {status === "generating" && (
           <p className="mt-3 flex items-end gap-2 text-muted-foreground">
             <Brotando />
-            {texto ? "Escrevendo…" : fontes.length ? "Lendo os trechos encontrados…" : "Procurando nas publicações…"}
+            {texto ? "Escrevendo…" : fontes.length ? "Lendo os trechos encontrados…" : "Consultando…"}
           </p>
         )}
         {AVISOS[status] && <p className="mt-3 font-semibold text-muted-foreground">{AVISOS[status]}</p>}

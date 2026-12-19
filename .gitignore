@@ -1,7 +1,9 @@
 .env
+.env.neon
 .vercel
 
 data/
+ml/checkpoints/
 
 # Python
 __pycache__/

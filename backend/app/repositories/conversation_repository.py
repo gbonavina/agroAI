@@ -32,6 +32,21 @@ class ConversationRepository:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def list_recent_messages(self, conversation_id: int, limit: int) -> list[Message]:
+        """As últimas mensagens com texto, da mais antiga para a mais nova."""
+        stmt = (
+            select(Message)
+            .where(
+                Message.conversation_id == conversation_id,
+                Message.status != MessageStatus.GENERATING,
+                Message.content != "",
+            )
+            .order_by(Message.id.desc())
+            .limit(limit)
+        )
+        result = await self.session.execute(stmt)
+        return list(result.scalars().all())[::-1]
+
     async def add_exchange(
         self,
         conversation: Conversation,

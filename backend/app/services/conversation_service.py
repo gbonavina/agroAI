@@ -12,6 +12,10 @@ from app.services.exceptions import ConversationNotFound
 ABANDONED_AFTER = timedelta(seconds=GENERATION_TIMEOUT_SECONDS + 60)
 
 
+# O que o agente lembra da conversa: as 5 últimas perguntas, com as respostas.
+HISTORY_MESSAGES = 10
+
+
 class ConversationService:
     def __init__(self, conversations: ConversationRepository):
         self.conversations = conversations
@@ -41,6 +45,11 @@ class ConversationService:
             return await self.get(conversation_id, user_id)
         title = " ".join(question.split())[:TITLE_MAX_LENGTH]
         return Conversation(user_id=user_id, title=title)
+
+    async def history(self, conversation: Conversation) -> list[Message]:
+        if conversation.id is None:  # conversa nova, ainda não gravada
+            return []
+        return await self.conversations.list_recent_messages(conversation.id, HISTORY_MESSAGES)
 
     async def save_exchange(
         self,
