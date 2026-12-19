@@ -9,6 +9,7 @@ from app.api.deps import (
     get_answer_generation,
     get_conversation_service,
     get_current_user,
+    get_question_limiter,
     get_rag_service,
 )
 from app.core.config import settings
@@ -17,6 +18,7 @@ from app.schemas.rag import SearchHit, SearchRequest
 from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
 from app.services.exceptions import AnswerGenerationFailed, AnswerGenerationStopped
+from app.services.question_limiter import QuestionLimiter
 from app.services.rag_service import RagService
 from app.repositories.chunk import SearchResult
 from app.schemas.ask import AskRequest, AskResponse
@@ -40,9 +42,11 @@ def to_search_hit(r: SearchResult) -> SearchHit:
 @router.post("/search", response_model=list[SearchHit])
 async def search(
     body: SearchRequest,
-    _user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_user),
     rag: RagService = Depends(get_rag_service),
+    limiter: QuestionLimiter = Depends(get_question_limiter),
 ):
+    await limiter.check(current_user.id)
     results = await rag.search(body.question, k=body.k, crop=body.crop)
     return [to_search_hit(r) for r in results]
 
@@ -51,11 +55,13 @@ async def ask(
     body: AskRequest,
     current_user: User = Depends(get_current_user),
     rag: RagService = Depends(get_rag_service),
+    limiter: QuestionLimiter = Depends(get_question_limiter),
     conversations: ConversationService = Depends(get_conversation_service),
 ):
     conversation = await conversations.get_or_start(
         body.conversation_id, current_user.id, body.question
     )
+    await limiter.check(current_user.id)
     answer = await rag.ask(body.question, k=settings.rag_top_k, crop=body.crop)
     sources = [to_search_hit(r) for r in answer.sources]
     message = await conversations.save_exchange(
@@ -96,6 +102,7 @@ async def ask_stream(
     body: AskRequest,
     current_user: User = Depends(get_current_user),
     rag: RagService = Depends(get_rag_service),
+    limiter: QuestionLimiter = Depends(get_question_limiter),
     conversations: ConversationService = Depends(get_conversation_service),
     generation: AnswerGeneration = Depends(get_answer_generation),
 ):
@@ -110,6 +117,7 @@ async def ask_stream(
     conversation = await conversations.get_or_start(
         body.conversation_id, current_user.id, body.question
     )
+    await limiter.check(current_user.id)
     answer = await rag.ask_stream(body.question, k=settings.rag_top_k, crop=body.crop)
     sources = [to_search_hit(r).model_dump() for r in answer.sources]
     message = await conversations.start_exchange(conversation, body.question, sources)

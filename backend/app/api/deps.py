@@ -3,9 +3,11 @@ from functools import lru_cache
 from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from openai import AsyncOpenAI
+from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.database import SessionLocal, get_db
+from app.core.redis import get_redis
 from app.core.security import decode_token
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
@@ -27,6 +29,7 @@ from app.repositories.chunk import ChunkRepository
 from app.repositories.conversation_repository import ConversationRepository
 from app.services.answer_generation import AnswerGeneration
 from app.services.conversation_service import ConversationService
+from app.services.question_limiter import QuestionLimiter
 from app.services.rag_service import RagService
 from app.ai.llm import OpenAILLMProvider
 from app.ai.llm_provider import LLMProvider
@@ -91,6 +94,12 @@ def get_rag_service(
     embedder: EmbeddingProvider = Depends(get_embedding_provider),
 ) -> RagService:
     return RagService(embedder, llm, ChunkRepository(db), settings.rag_max_distance)
+
+
+def get_question_limiter(redis: Redis = Depends(get_redis)) -> QuestionLimiter:
+    return QuestionLimiter(
+        redis, settings.question_limit, settings.question_limit_window_seconds
+    )
 
 
 def get_conversation_service(db: AsyncSession = Depends(get_db)) -> ConversationService:

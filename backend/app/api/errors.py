@@ -1,14 +1,17 @@
 import logging
+import math
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from openai import OpenAIError
+from redis.exceptions import RedisError
 
 from app.services.exceptions import (
     ConversationNotFound,
     FarmNotFound,
     FieldNotFound,
     InvalidSeasonDates,
+    QuestionLimitReached,
     SeasonNotFound,
 )
 
@@ -35,6 +38,24 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(InvalidSeasonDates)
     async def invalid_season_dates(request: Request, exc: InvalidSeasonDates):
         return JSONResponse(status_code=422, content={"detail": str(exc)})
+
+    @app.exception_handler(QuestionLimitReached)
+    async def question_limit_reached(request: Request, exc: QuestionLimitReached):
+        minutes = math.ceil(exc.retry_after / 60)
+        wait = "1 minuto" if minutes == 1 else f"{minutes} minutos"
+        return JSONResponse(
+            status_code=429,
+            content={"detail": f"Você atingiu o limite de perguntas. Tente de novo em {wait}."},
+            headers={"Retry-After": str(exc.retry_after)},
+        )
+
+    @app.exception_handler(RedisError)
+    async def redis_error(request: Request, exc: RedisError):
+        # sem o Redis não dá para contar as perguntas: melhor recusar do que gastar sem limite
+        logger.error("Falha no Redis em %s", request.url.path, exc_info=exc)
+        return JSONResponse(
+            status_code=503, content={"detail": "Servico de IA indisponivel, tente novamente"}
+        )
 
     @app.exception_handler(OpenAIError)
     async def ai_provider_error(request: Request, exc: OpenAIError):

@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     llm_reasoning_effort: str = "low"
     rag_top_k: int = 5
     rag_max_distance: float = 0.7
+    # o padrão é o Redis do docker-compose
+    redis_url: str = "redis://localhost:6379/0"
+    question_limit: int = 20
+    question_limit_window_seconds: int = 3600
 
     @field_validator("database_url", "database_url_unpooled", "test_database_url")
     @classmethod

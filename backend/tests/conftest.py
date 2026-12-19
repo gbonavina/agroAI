@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 import pytest
 import pytest_asyncio
 from httpx import ASGITransport, AsyncClient
+from redis.asyncio import Redis
 from sqlalchemy import text
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
@@ -12,8 +13,12 @@ from sqlalchemy.pool import NullPool
 from app.api.deps import get_session_factory
 from app.core.config import settings
 from app.core.database import get_db
+from app.core.redis import get_redis
 from app.main import app
 from app.models import Base
+
+# Banco 15 do Redis do docker-compose, separado do que o app usa em desenvolvimento.
+TEST_REDIS_URL = "redis://localhost:6379/15"
 
 DEV_URL = make_url(settings.test_database_url or settings.database_url)
 TEST_URL = DEV_URL.set(database=f"{DEV_URL.database}_test")
@@ -64,7 +69,17 @@ async def db_session(database_url: URL) -> AsyncIterator[AsyncSession]:
 
 
 @pytest_asyncio.fixture
-async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
+async def redis() -> AsyncIterator[Redis]:
+    """Redis sem as contagens de perguntas deixadas por outros testes."""
+    async with Redis.from_url(TEST_REDIS_URL) as connection:
+        keys = [key async for key in connection.scan_iter("question-limit:*")]
+        if keys:
+            await connection.delete(*keys)
+        yield connection
+
+
+@pytest_asyncio.fixture
+async def client(db_session: AsyncSession, redis: Redis) -> AsyncIterator[AsyncClient]:
     async def override_get_db() -> AsyncIterator[AsyncSession]:
         yield db_session
 
@@ -74,10 +89,12 @@ async def client(db_session: AsyncSession) -> AsyncIterator[AsyncClient]:
     )
 
     app.dependency_overrides[get_db] = override_get_db
+    app.dependency_overrides[get_redis] = lambda: redis
     app.dependency_overrides[get_session_factory] = lambda: session_factory
     try:
         async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as ac:
             yield ac
     finally:
         app.dependency_overrides.pop(get_db, None)
+        app.dependency_overrides.pop(get_redis, None)
         app.dependency_overrides.pop(get_session_factory, None)

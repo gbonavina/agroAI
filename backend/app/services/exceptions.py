@@ -31,6 +31,11 @@ class InvalidSeasonDates(Exception):
 class ConversationNotFound(Exception):
     pass
 
+class QuestionLimitReached(Exception):
+    def __init__(self, retry_after: int):
+        super().__init__()
+        self.retry_after = retry_after  # segundos até poder perguntar de novo
+
 class AnswerGenerationFailed(Exception):
     pass
 
