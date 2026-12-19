@@ -15,8 +15,12 @@ from app.core.database import get_db
 from app.main import app
 from app.models import Base
 
-DEV_URL = make_url(settings.database_url)
+DEV_URL = make_url(settings.test_database_url or settings.database_url)
 TEST_URL = DEV_URL.set(database=f"{DEV_URL.database}_test")
+
+# Os testes apagam e recriam tabelas: nunca em um servidor remoto, como o Neon de produção.
+if DEV_URL.host not in ("localhost", "127.0.0.1", "::1", "db"):
+    raise RuntimeError("Defina TEST_DATABASE_URL com um Postgres local para rodar os testes")
 
 
 async def _prepare_database() -> None:

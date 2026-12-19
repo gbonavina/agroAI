@@ -7,22 +7,18 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
+  --font-sans: var(--fonte-texto);
+  --font-heading: var(--fonte-titulo);
+  --color-mata: var(--mata);
+  --color-mata-funda: var(--mata-funda);
+  --color-ipe: var(--ipe);
+  --color-broto: var(--broto);
+  --color-brisa: var(--brisa);
+  --color-soja: var(--soja);
+  --color-milho: var(--milho);
+  --color-cafe: var(--cafe);
+  --color-cana: var(--cana);
+  --color-laranja: var(--laranja);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -46,85 +42,256 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+  --animate-marquee: marquee var(--duration) infinite linear;
+  --animate-marquee-vertical: marquee-vertical var(--duration) linear infinite;
+  @keyframes marquee {
+  from {
+    transform: translateX(0);
+    }
+  to {
+    transform: translateX(calc(-100% - var(--gap)));
+    }
+  }
+  @keyframes marquee-vertical {
+  from {
+    transform: translateY(0);
+    }
+  to {
+    transform: translateY(calc(-100% - var(--gap)));
+    }
+  }
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* Verde-mata é a cor da marca. O ipê marca o que é do usuário: talhão desenhado e
+     ação principal. O broto só aparece sobre verde escuro. */
+  --mata: #0c5a38;
+  --mata-funda: #04281a;
+  --ipe: #ffc42e;
+  --broto: #8ee06a;
+  --brisa: #e3f2e6;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --soja: #55842c;
+  --milho: #d29400;
+  --cafe: #8e2a35;
+  --cana: #23827d;
+  --laranja: #e06a12;
+
+  --background: #ffffff;
+  --foreground: #0b2318;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: #ffffff;
+  --popover-foreground: var(--foreground);
+  --primary: var(--mata);
+  --primary-foreground: #ffffff;
+  --secondary: var(--brisa);
+  --secondary-foreground: var(--foreground);
+  --muted: #f1f8f2;
+  --muted-foreground: #48604f;
+  --accent: var(--brisa);
+  --accent-foreground: var(--foreground);
+  --destructive: #b3261e;
+  --border: #cbdfd0;
+  --input: #84a08d;
+  --ring: #1f6fa8;
+  --radius: 0.5rem;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
   body {
     @apply bg-background text-foreground;
   }
-  html {
-    @apply font-sans;
+  h1,
+  h2,
+  h3 {
+    @apply font-heading text-balance;
   }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ---------- Movimento ---------- */
+
+/* Herói: a câmera desce até o talhão, que é traçado uma vez */
+@keyframes aterrissar {
+  from {
+    transform: scale(1.5) rotate(-4deg);
+    filter: blur(6px);
+  }
+  to {
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes tracar {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes surgir {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.aterrissar {
+  transform-origin: 68% 50%;
+  animation: aterrissar 2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.talhao-traco {
+  stroke-dasharray: 1;
+  animation: tracar 1.2s 1.3s ease-in-out both;
+}
+.talhao-detalhe {
+  animation: surgir 0.4s 2.3s both;
+}
+.subir {
+  animation: subir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Plantas: crescem a partir do chão e balançam com o vento */
+@keyframes vento {
+  from {
+    transform: rotate(-2.5deg);
+  }
+  to {
+    transform: rotate(2.5deg);
+  }
+}
+.vento {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: vento 2.4s ease-in-out infinite alternate;
+}
+
+/* Barra do calendário cresce do plantio para a colheita */
+@keyframes crescer-barra {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.crescer-barra {
+  animation: crescer-barra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes revelar-foto {
+  from {
+    clip-path: inset(0 0 100% 0);
+    scale: 1.08;
+  }
+  to {
+    clip-path: inset(0);
+    scale: 1;
+  }
+}
+.revelar-foto {
+  animation: revelar-foto 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Texto vindo do modelo e dos trechos das publicações */
+.prosa > * + * {
+  margin-top: 0.75em;
+}
+.prosa ul,
+.prosa ol {
+  padding-left: 1.4em;
+}
+.prosa ul {
+  list-style: disc;
+}
+.prosa ol {
+  list-style: decimal;
+}
+.prosa li + li {
+  margin-top: 0.3em;
+}
+.prosa :is(h1, h2, h3, h4) {
+  font-family: var(--fonte-titulo);
+  font-weight: 600;
+  font-size: 1.1em;
+}
+.prosa table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9em;
+}
+.prosa :is(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.35em 0.6em;
+  text-align: left;
+  vertical-align: top;
+}
+
+/* body: vence leaflet.css, que carrega depois */
+body .leaflet-container {
+  font: inherit;
+  background: #2a3528;
+}
+.vertice {
+  border-radius: 999px;
+  background: var(--ipe);
+  border: 2px solid var(--mata-funda);
+}
+.vertice-meio {
+  border-radius: 999px;
+  background: #fff;
+  border: 2px solid var(--mata-funda);
+  opacity: 0.75;
+}
+body .rotulo-talhao {
+  background: none;
+  border: 0;
+  box-shadow: none;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 0 4px #000, 0 0 2px #000;
+}
+body .rotulo-talhao::before {
+  display: none;
+}
+body .leaflet-control-attribution {
+  font-size: 0.75rem;
 }

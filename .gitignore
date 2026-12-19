@@ -1,4 +1,5 @@
 .env
+.vercel
 
 data/
 
@@ -9,3 +10,6 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .mypy_cache/
+.neon
+node_modules/
+frontend/.env.example

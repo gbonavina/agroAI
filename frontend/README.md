@@ -1,36 +1,26 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AgroIA: frontend
 
-## Getting Started
+Next.js 16 com Tailwind 4. A landing fica em `/` e a área logada em `/app`.
 
-First, run the development server:
+## Rodar
+
+Com a API em `http://127.0.0.1:8000` (outro endereço: copie `.env.example` para `.env.local`):
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Como está organizado
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `src/app/api/auth`: entrar, criar conta e sair. Guarda os tokens em cookies httpOnly.
+- `src/app/api/v1`: repassa as chamadas para a API com o token e renova a sessão. Por isso a API não precisa de CORS.
+- `src/components/landing` e `src/components/app`: telas. Na raiz de `components` fica o que as duas usam.
+- `src/lib/acervo.ts`: cópia de `data/fontes_embrapa.json` para a landing. Atualize ao mudar o acervo.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Serviços externos usados pelo navegador
 
-## Learn More
+- Esri World Imagery: imagem de satélite do mapa.
+- IBGE: lista de municípios e centro do mapa de uma fazenda sem talhões.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Os créditos das fotos estão no rodapé da landing.
