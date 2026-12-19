@@ -35,6 +35,7 @@ from app.services.question_limiter import QuestionLimiter
 from app.services.rag_service import RagService
 from app.services.assistant_service import AssistantService
 from app.ai.agent.graph import make_llm
+from app.ai.scope import LLMScopeFilter, ScopeFilter
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
 
@@ -95,6 +96,10 @@ def get_chat_model() -> BaseChatModel:
     return make_llm()
 
 
+def get_scope_filter(llm: BaseChatModel = Depends(get_chat_model)) -> ScopeFilter:
+    return LLMScopeFilter(llm)
+
+
 def get_rag_service(
     db: AsyncSession = Depends(get_db),
     embedder: EmbeddingProvider = Depends(get_embedding_provider),
@@ -105,10 +110,11 @@ def get_rag_service(
 def get_assistant_service(
     db: AsyncSession = Depends(get_db),
     llm: BaseChatModel = Depends(get_chat_model),
+    scope: ScopeFilter = Depends(get_scope_filter),
     rag: RagService = Depends(get_rag_service),
     redis: Redis = Depends(get_redis),
 ) -> AssistantService:
-    return AssistantService(llm, rag, db, redis)
+    return AssistantService(llm, scope, rag, db, redis)
 
 
 def get_question_limiter(redis: Redis = Depends(get_redis)) -> QuestionLimiter:

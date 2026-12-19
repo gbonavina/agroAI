@@ -12,7 +12,7 @@ from openai import APIConnectionError, AsyncOpenAI
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.llm import OpenAILLMProvider
-from app.api.deps import get_chat_model, get_embedding_provider
+from app.api.deps import get_chat_model, get_embedding_provider, get_scope_filter
 from app.core.security import create_access_token
 from app.main import app
 from app.models.document import Document
@@ -36,6 +36,14 @@ class FakeEmbedder:
 
     async def embed(self, texts: list[str]) -> list[list[float]]:
         return [vector(1, 0) for _ in texts]
+
+
+class FakeScopeFilter:
+    def __init__(self, allowed: bool = True) -> None:
+        self.allowed = allowed
+
+    async def allows(self, question: str, history: Any) -> bool:
+        return self.allowed
 
 
 class FakeLLM(BaseChatModel):
@@ -83,9 +91,11 @@ def llm() -> Iterator[FakeLLM]:
     fake = FakeLLM()
     app.dependency_overrides[get_embedding_provider] = FakeEmbedder
     app.dependency_overrides[get_chat_model] = lambda: fake
+    app.dependency_overrides[get_scope_filter] = lambda: FakeScopeFilter()
     yield fake
     app.dependency_overrides.pop(get_embedding_provider, None)
     app.dependency_overrides.pop(get_chat_model, None)
+    app.dependency_overrides.pop(get_scope_filter, None)
 
 
 @pytest.fixture

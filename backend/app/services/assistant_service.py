@@ -12,7 +12,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.agent.graph import build_agent
 from app.ai.agent.tools import make_search_tool, make_tools
-from app.ai.prompts import AGENT_SYSTEM_PROMPT
+from app.ai.prompts import AGENT_SYSTEM_PROMPT, OUT_OF_SCOPE_ANSWER
+from app.ai.scope import ScopeFilter
 from app.models.enum import Crop, MessageRole
 from app.models.message import Message
 from app.models.user import User
@@ -39,9 +40,15 @@ class AssistantService:
     """Responde com o agente, que consulta os talhões, o clima e as publicações."""
 
     def __init__(
-        self, llm: BaseChatModel, rag: RagService, session: AsyncSession, redis: Redis
+        self,
+        llm: BaseChatModel,
+        scope: ScopeFilter,
+        rag: RagService,
+        session: AsyncSession,
+        redis: Redis,
     ):
         self.llm = llm
+        self.scope = scope
         self.rag = rag
         self.session = session
         self.redis = redis
@@ -71,6 +78,9 @@ class AssistantService:
         Espera o primeiro pedaço: até lá o agente já fez as consultas, então as fontes estão
         completas e, se algo falhar, a rota ainda pode responder com um status de erro.
         """
+        if not await self.scope.allows(question, history):
+            return AnswerStream(chunks=_single_chunk(OUT_OF_SCOPE_ANSWER), sources=[])
+
         sources: list[SearchResult] = []
         tools = [
             *make_tools(user, self.session, self.redis),
@@ -107,6 +117,10 @@ def _to_langchain(message: Message) -> BaseMessage:
         return HumanMessage(message.content)
     # os números [n] eram das fontes daquela resposta; na nova, a contagem recomeça
     return AIMessage(CITATION.sub("", message.content))
+
+
+async def _single_chunk(text: str) -> AsyncIterator[str]:
+    yield text
 
 
 async def _prepend(first: str, rest: AsyncIterator[str]) -> AsyncIterator[str]:

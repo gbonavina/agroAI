@@ -6,7 +6,12 @@ from httpx import AsyncClient
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.deps import get_chat_model, get_embedding_provider, get_question_limiter
+from app.api.deps import (
+    get_chat_model,
+    get_embedding_provider,
+    get_question_limiter,
+    get_scope_filter,
+)
 from app.core.redis import get_redis
 from app.core.security import create_access_token
 from app.main import app
@@ -14,7 +19,7 @@ from app.models.document_chunk import EMBEDDING_DIM
 from app.models.user import User
 from app.services.exceptions import QuestionLimitReached
 from app.services.question_limiter import QuestionLimiter
-from tests.test_rag import FakeLLM
+from tests.test_rag import FakeLLM, FakeScopeFilter
 
 BODY = {"question": "Como controlar a broca-do-café?"}
 ROUTES = ["/api/v1/rag/ask", "/api/v1/rag/ask/stream", "/api/v1/rag/search"]
@@ -35,9 +40,11 @@ def embedder() -> Iterator[CountingEmbedder]:
     fake = CountingEmbedder()
     app.dependency_overrides[get_embedding_provider] = lambda: fake
     app.dependency_overrides[get_chat_model] = lambda: FakeLLM()
+    app.dependency_overrides[get_scope_filter] = lambda: FakeScopeFilter()
     yield fake
     app.dependency_overrides.pop(get_embedding_provider, None)
     app.dependency_overrides.pop(get_chat_model, None)
+    app.dependency_overrides.pop(get_scope_filter, None)
 
 
 @pytest.fixture
