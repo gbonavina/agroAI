@@ -32,6 +32,16 @@ class ConversationRepository:
         result = await self.session.execute(stmt)
         return list(result.scalars().all())
 
+    async def rename(self, conversation: Conversation, title: str) -> None:
+        # updated_at não muda: renomear não leva a conversa para o topo da lista
+        conversation.title = title
+        await self.session.commit()
+
+    async def delete(self, conversation: Conversation) -> None:
+        # as mensagens vão junto, pelo ON DELETE CASCADE
+        await self.session.delete(conversation)
+        await self.session.commit()
+
     async def list_recent_messages(self, conversation_id: int, limit: int) -> list[Message]:
         """As últimas mensagens com texto, da mais antiga para a mais nova."""
         stmt = (

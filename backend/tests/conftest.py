@@ -70,9 +70,10 @@ async def db_session(database_url: URL) -> AsyncIterator[AsyncSession]:
 
 @pytest_asyncio.fixture
 async def redis() -> AsyncIterator[Redis]:
-    """Redis sem as contagens de perguntas deixadas por outros testes."""
+    """Redis sem o que outros testes deixaram."""
     async with Redis.from_url(TEST_REDIS_URL) as connection:
-        keys = [key async for key in connection.scan_iter("question-limit:*")]
+        patterns = ("question-limit:*", "forecast:*", "municipality-center:*")
+        keys = [key for p in patterns async for key in connection.scan_iter(p)]
         if keys:
             await connection.delete(*keys)
         yield connection

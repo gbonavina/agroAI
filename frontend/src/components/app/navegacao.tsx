@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Map, MessageCircleQuestion } from "lucide-react";
+import { House, LogOut, Map, MessageCircleQuestion } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Suspense } from "react";
@@ -11,20 +11,21 @@ import type { Usuario } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 
 const ITENS = [
+  { href: "/app", nome: "Início", Icone: House },
   { href: "/app/perguntas", nome: "Perguntas", Icone: MessageCircleQuestion },
   { href: "/app/fazendas", nome: "Fazendas", Icone: Map },
 ];
 
 function Itens({ atual }: { atual?: string }) {
   return ITENS.map(({ href, nome, Icone }) => {
-    const ativo = atual?.startsWith(href);
+    const ativo = href === "/app" ? atual === href : atual?.startsWith(href);
     return (
       <Link
         key={href}
         href={href}
         aria-current={ativo ? "page" : undefined}
         className={cn(
-          "inline-flex h-11 items-center gap-2 rounded-lg px-3 font-semibold sm:px-4",
+          "inline-flex h-12 items-center rounded-lg px-2.5 font-semibold max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:h-11 sm:gap-2 sm:px-4",
           ativo ? "bg-white text-mata" : "hover:bg-white/15",
         )}
       >

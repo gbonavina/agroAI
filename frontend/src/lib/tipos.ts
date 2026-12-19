@@ -21,6 +21,17 @@ export type Usuario = { id: number; email: string };
 
 export type Fazenda = { id: number; name: string; municipality: string; state: string };
 
+export type DiaPrevisto = {
+  day: string;
+  weather_code: number;
+  rain_mm: number;
+  rain_probability: number;
+  temp_min: number;
+  temp_max: number;
+  wind_max_kmh: number;
+};
+export type Previsao = { location: "fields" | "municipality"; days: DiaPrevisto[] };
+
 export type Poligono = { type: "Polygon"; coordinates: [number, number][][] };
 
 export type Talhao = {

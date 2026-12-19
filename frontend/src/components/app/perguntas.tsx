@@ -24,6 +24,7 @@ import {
   type StatusMensagem,
 } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
+import { AcoesConversa } from "./acoes-conversa";
 
 const POR_PAGINA = 30;
 
@@ -169,6 +170,16 @@ export function Perguntas() {
     }
   }
 
+  function aoExcluir(excluida: number) {
+    if (aoVivo?.conversaId === excluida) {
+      leitura.current?.abort();
+      setAoVivo(null);
+    }
+    if (id === excluida) router.replace("/app/perguntas");
+    mutate(`/conversations/${excluida}`, undefined, { revalidate: false });
+    historico.mutate();
+  }
+
   const vazia = id === null && !visivel;
 
   return (
@@ -192,15 +203,23 @@ export function Perguntas() {
         <nav className="min-h-0 flex-1 overflow-y-auto px-3 pb-3">
           <ul className="space-y-0.5">
             {conversas.map((c) => (
-              <li key={c.id}>
+              <li
+                key={c.id}
+                className={cn("flex items-center gap-1 rounded-lg pr-1 hover:bg-brisa", c.id === id && "bg-brisa")}
+              >
                 <Link
                   href={`/app/perguntas?c=${c.id}`}
                   onClick={() => setHistoricoAberto(false)}
                   aria-current={c.id === id ? "page" : undefined}
-                  className="line-clamp-2 rounded-lg px-3 py-2 leading-snug hover:bg-brisa aria-[current]:bg-brisa aria-[current]:font-semibold"
+                  className="my-2 ml-3 line-clamp-2 min-w-0 flex-1 leading-snug wrap-break-word aria-[current]:font-semibold"
                 >
                   {c.title}
                 </Link>
+                <AcoesConversa
+                  conversa={c}
+                  aoRenomear={() => historico.mutate()}
+                  aoExcluir={() => aoExcluir(c.id)}
+                />
               </li>
             ))}
           </ul>

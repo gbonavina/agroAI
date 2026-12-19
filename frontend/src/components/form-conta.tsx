@@ -22,7 +22,7 @@ export function FormConta({ acao }: { acao: "entrar" | "criar-conta" }) {
       });
       if (r.ok) {
         // carga completa: descarta qualquer dado em memória de outra conta
-        window.location.assign(nova ? "/app/fazendas" : "/app/perguntas");
+        window.location.assign(nova ? "/app/fazendas" : "/app");
         return;
       }
       setErro((await r.json()).detail);

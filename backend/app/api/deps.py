@@ -17,6 +17,7 @@ from app.repositories.refresh_token_repository import RefreshTokenRepository
 from app.services.auth_services import AuthService
 from app.repositories.farm_repository import FarmRepository
 from app.services.farm_service import FarmService
+from app.services.forecast_service import ForecastService
 
 from app.repositories.field_repository import FieldRepository
 from app.services.field_service import FieldService
@@ -70,6 +71,12 @@ def get_field_service(db: AsyncSession = Depends(get_db)) -> FieldService:
 
 def get_season_service(db: AsyncSession = Depends(get_db)) -> SeasonService:
     return SeasonService(SeasonRepository(db), FieldRepository(db), FarmRepository(db))
+
+
+def get_forecast_service(
+    db: AsyncSession = Depends(get_db), redis: Redis = Depends(get_redis)
+) -> ForecastService:
+    return ForecastService(FarmRepository(db), FieldRepository(db), redis)
 
 
 @lru_cache

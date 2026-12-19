@@ -21,7 +21,7 @@ def forecast(monkeypatch: pytest.MonkeyPatch) -> list[tuple[float, float]]:
 
     async def fake(lat: float, lon: float) -> list[DailyForecast]:
         calls.append((lat, lon))
-        return [DailyForecast(date(2026, 12, 20), 6.1, 90, 21, 33, 13)]
+        return [DailyForecast(date(2026, 12, 20), 61, 6.1, 90, 21, 33, 13)]
 
     monkeypatch.setattr(tools, "get_daily_forecast", fake)
     return calls

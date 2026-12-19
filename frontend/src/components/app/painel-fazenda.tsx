@@ -20,6 +20,7 @@ import { CULTURAS, type Fazenda, type Safra, type Talhao } from "@/lib/tipos";
 import { cn } from "@/lib/utils";
 import { FormFazenda } from "./form-fazenda";
 import { FormSafra } from "./form-safra";
+import { Previsao } from "./previsao";
 
 const Mapa = dynamic(() => import("./mapa"), {
   ssr: false,
@@ -103,6 +104,7 @@ export function PainelFazenda() {
         ? await enviar<Talhao>("PATCH", `${base}/fields/${editado.id}`, corpo)
         : await enviar<Talhao>("POST", `${base}/fields`, corpo);
       await talhoes.mutate();
+      mutate(`${base}/forecast`);
       setDesenho(null);
       setSelecionado(salvo.id);
     } catch (e) {
@@ -255,6 +257,10 @@ export function PainelFazenda() {
               </div>
             </div>
             <section>
+              <h2 className="mb-3 text-xl font-bold">Previsão do tempo</h2>
+              <Previsao fazendaId={fazenda.data.id} />
+            </section>
+            <section>
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-bold">Talhões</h2>
                 <Button variant="ipe" size="sm" onClick={() => comecarDesenho("desenhar")}>
@@ -300,6 +306,7 @@ export function PainelFazenda() {
           aoSalvar={(f) => {
             fazenda.mutate(f, { revalidate: false });
             mutate("/farms");
+            mutate(`${base}/forecast`);
             fechar();
           }}
         />
@@ -329,6 +336,7 @@ export function PainelFazenda() {
               setAberta(null);
               setSelecionado(null);
               await talhoes.mutate();
+              mutate(`${base}/forecast`);
             }}
           />
           <Janela

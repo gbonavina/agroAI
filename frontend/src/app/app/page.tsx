@@ -1,5 +1,8 @@
-import { redirect } from "next/navigation";
+import type { Metadata } from "next";
+import { Inicio } from "@/components/app/inicio";
 
-export default function App() {
-  redirect("/app/perguntas");
+export const metadata: Metadata = { title: "Início" };
+
+export default function PaginaInicio() {
+  return <Inicio />;
 }

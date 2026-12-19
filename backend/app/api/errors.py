@@ -8,8 +8,10 @@ from redis.exceptions import RedisError
 
 from app.services.exceptions import (
     ConversationNotFound,
+    FarmLocationUnknown,
     FarmNotFound,
     FieldNotFound,
+    ForecastUnavailable,
     InvalidSeasonDates,
     QuestionLimitReached,
     SeasonNotFound,
@@ -34,6 +36,23 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(ConversationNotFound)
     async def conversation_not_found(request: Request, exc: ConversationNotFound):
         return JSONResponse(status_code=404, content={"detail": "Conversa nao encontrada"})
+
+    @app.exception_handler(ForecastUnavailable)
+    async def forecast_unavailable(request: Request, exc: ForecastUnavailable):
+        return JSONResponse(
+            status_code=503,
+            content={"detail": "A previsão do tempo está indisponível no momento."},
+        )
+
+    @app.exception_handler(FarmLocationUnknown)
+    async def farm_location_unknown(request: Request, exc: FarmLocationUnknown):
+        return JSONResponse(
+            status_code=404,
+            content={
+                "detail": "Não encontramos o município da fazenda. Corrija o nome ou desenhe um "
+                "talhão para ver a previsão."
+            },
+        )
 
     @app.exception_handler(InvalidSeasonDates)
     async def invalid_season_dates(request: Request, exc: InvalidSeasonDates):

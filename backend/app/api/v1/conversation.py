@@ -8,6 +8,7 @@ from app.schemas.conversation import (
     ConversationDetail,
     ConversationPage,
     ConversationRead,
+    ConversationUpdate,
     MessageRead,
 )
 from app.services.answer_generation import AnswerGeneration
@@ -43,6 +44,29 @@ async def get_conversation(
         **ConversationRead.model_validate(conversation).model_dump(),
         messages=[MessageRead.model_validate(m) for m in messages],
     )
+
+
+@router.patch("/{conversation_id}", response_model=ConversationRead)
+async def rename_conversation(
+    conversation_id: Annotated[int, Path(le=MAX_INT)],
+    data: ConversationUpdate,
+    current_user: User = Depends(get_current_user),
+    service: ConversationService = Depends(get_conversation_service),
+):
+    return await service.rename(conversation_id, current_user.id, data.title)
+
+
+@router.delete("/{conversation_id}", status_code=204)
+async def delete_conversation(
+    conversation_id: Annotated[int, Path(le=MAX_INT)],
+    current_user: User = Depends(get_current_user),
+    service: ConversationService = Depends(get_conversation_service),
+    generation: AnswerGeneration = Depends(get_answer_generation),
+):
+    """Exclui a conversa e as mensagens. Se houver uma resposta sendo gerada, para antes."""
+    for message_id in await service.list_generating_ids(conversation_id, current_user.id):
+        await generation.stop(message_id)
+    await service.delete(conversation_id, current_user.id)
 
 
 @router.post("/{conversation_id}/stop", status_code=204)

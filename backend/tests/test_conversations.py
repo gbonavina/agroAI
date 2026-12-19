@@ -314,3 +314,75 @@ async def test_stop_does_not_change_finished_answer(
 
 async def test_stop_requires_authentication(client: AsyncClient) -> None:
     assert (await client.post(f"{URL}/1/stop")).status_code == 401
+
+
+async def test_renames_without_changing_the_order(
+    client: AsyncClient, headers: dict[str, str], llm: FakeLLM
+) -> None:
+    ids = [(await ask(client, headers, f"pergunta {i}"))["conversation_id"] for i in range(2)]
+
+    response = await client.patch(f"{URL}/{ids[0]}", json={"title": "  Broca "}, headers=headers)
+
+    assert (response.status_code, response.json()["title"]) == (200, "Broca")
+    items = (await client.get(URL, headers=headers)).json()["items"]
+    assert [(c["id"], c["title"]) for c in items] == [(ids[1], "pergunta 1"), (ids[0], "Broca")]
+
+
+@pytest.mark.parametrize("body", [{}, {"title": "   "}, {"title": "a" * 121}, {"title": None}])
+async def test_invalid_title_returns_422(
+    client: AsyncClient, headers: dict[str, str], llm: FakeLLM, body: dict[str, Any]
+) -> None:
+    conversation_id = (await ask(client, headers, "pergunta"))["conversation_id"]
+
+    response = await client.patch(f"{URL}/{conversation_id}", json=body, headers=headers)
+
+    assert response.status_code == 422
+
+
+async def test_deletes_only_the_chosen_conversation(
+    client: AsyncClient, db_session: AsyncSession, headers: dict[str, str], llm: FakeLLM
+) -> None:
+    ids = [(await ask(client, headers, f"pergunta {i}"))["conversation_id"] for i in range(2)]
+
+    assert (await client.delete(f"{URL}/{ids[0]}", headers=headers)).status_code == 204
+
+    response = await client.get(f"{URL}/{ids[0]}", headers=headers)
+    assert (response.status_code, response.json()) == (404, NOT_FOUND)
+    assert [c["id"] for c in (await client.get(URL, headers=headers)).json()["items"]] == [ids[1]]
+    assert await count(db_session, Message) == 2
+
+
+async def test_delete_stops_the_answer_being_generated(
+    client: AsyncClient, db_session: AsyncSession
+) -> None:
+    message = await create_pending_answer(db_session)
+    owner = await owner_headers(db_session, message)
+    url = f"{URL}/{message.conversation_id}"
+
+    async def chunks() -> AsyncIterator[str]:
+        yield "Olá"
+        await asyncio.Event().wait()
+
+    reader = generation(db_session).start(message.id, chunks())
+    assert await anext(reader) == "Olá"
+
+    assert (await client.delete(url, headers=owner)).status_code == 204
+    with pytest.raises(AnswerGenerationStopped):
+        await anext(reader)
+    assert (await client.get(url, headers=owner)).status_code == 404
+
+
+async def test_only_the_owner_renames_and_deletes(
+    client: AsyncClient, db_session: AsyncSession, headers: dict[str, str], llm: FakeLLM
+) -> None:
+    url = f"{URL}/{(await ask(client, headers, 'pergunta'))['conversation_id']}"
+    other = auth(await create_user(db_session, "outro@example.com"))
+
+    for response in [
+        await client.patch(url, json={"title": "invadida"}, headers=other),
+        await client.delete(url, headers=other),
+    ]:
+        assert (response.status_code, response.json()) == (404, NOT_FOUND)
+    assert (await client.patch(url, json={"title": "x"})).status_code == 401
+    assert (await client.delete(url)).status_code == 401
+    assert (await client.get(url, headers=headers)).json()["title"] == "pergunta"

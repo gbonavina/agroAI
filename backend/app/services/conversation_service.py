@@ -46,6 +46,14 @@ class ConversationService:
         title = " ".join(question.split())[:TITLE_MAX_LENGTH]
         return Conversation(user_id=user_id, title=title)
 
+    async def rename(self, conversation_id: int, user_id: int, title: str) -> Conversation:
+        conversation = await self.get(conversation_id, user_id)
+        await self.conversations.rename(conversation, title)
+        return conversation
+
+    async def delete(self, conversation_id: int, user_id: int) -> None:
+        await self.conversations.delete(await self.get(conversation_id, user_id))
+
     async def history(self, conversation: Conversation) -> list[Message]:
         if conversation.id is None:  # conversa nova, ainda não gravada
             return []

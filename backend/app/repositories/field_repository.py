@@ -76,6 +76,13 @@ class FieldRepository:
         row = (await self.session.execute(stmt)).first()
         return FieldLocation(*row) if row else None
 
+    async def get_farm_center(self, farm_id: int) -> tuple[float, float] | None:
+        """Latitude e longitude do centro dos talhões, ou None se a fazenda não tiver nenhum."""
+        center = func.ST_Centroid(func.ST_Collect(Field.geom))
+        stmt = select(func.ST_Y(center), func.ST_X(center)).where(Field.farm_id == farm_id)
+        lat, lon = (await self.session.execute(stmt)).one()
+        return None if lat is None else (lat, lon)
+
     async def list_for_owner(self, owner_id: int) -> Sequence[FieldSummary]:
         """Todos os talhões do usuário, com a fazenda e a cultura da safra em andamento."""
         today = date.today()

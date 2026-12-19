@@ -41,3 +41,9 @@ class AnswerGenerationFailed(Exception):
 
 class AnswerGenerationStopped(Exception):
     pass
+
+class ForecastUnavailable(Exception):
+    pass
+
+class FarmLocationUnknown(Exception):
+    pass
