@@ -128,7 +128,7 @@ export function PainelFazenda() {
             aoMudarCantos={(cantos) => setDesenho((d) => d && { ...d, cantos })}
           />
           {desenho && (
-            <p className="pointer-events-none absolute top-3 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-lg bg-white px-4 py-2 text-center font-semibold shadow-lg">
+            <p className="pointer-events-none absolute top-3 left-1/2 w-max max-w-[90%] -translate-x-1/2 rounded-lg bg-card px-4 py-2 text-center font-semibold shadow-lg">
               {desenho.modo === "desenhar" && desenho.cantos.length < 3
                 ? "Toque no mapa em cada canto do talhão"
                 : `Cerca de ${formatarHa(areaHa(desenho.cantos))}`}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, CloudRain, History, Plus, Square } from "lucide-react";
+import { ArrowUp, CloudRain, History, Plus, Sprout, Square } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -9,7 +9,7 @@ import useSWRInfinite from "swr/infinite";
 import { Aviso } from "@/components/campo";
 import { Fontes } from "@/components/fontes";
 import { Prosa } from "@/components/prosa";
-import { Brotando, PlantaIcone } from "@/components/planta";
+import { Consultando } from "@/components/consultando";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { buscar, chamar, enviar, mensagemDe } from "@/lib/api";
 import { lerEventos } from "@/lib/sse";
@@ -35,6 +35,14 @@ const SUGESTOES: { texto: string; cultura: Cultura | "" }[] = [
   { texto: "Quais nematoides mais atacam a soja?", cultura: "soja" },
   { texto: "Como prevenir o greening no pomar?", cultura: "laranja" },
 ];
+
+const COR_CULTURA: Record<Cultura, string> = {
+  soja: "text-soja",
+  milho: "text-milho",
+  cafe: "text-cafe",
+  cana: "text-cana",
+  laranja: "text-laranja",
+};
 
 /** Resposta que está chegando nesta aba. */
 type AoVivo = {
@@ -266,12 +274,12 @@ export function Perguntas() {
                       <button
                         type="button"
                         onClick={() => perguntar(s.texto, s.cultura)}
-                        className="flex w-full cursor-pointer items-center gap-3 py-3 text-left text-lg font-semibold text-mata transition-all hover:bg-brisa hover:pl-3"
+                        className="flex w-full cursor-pointer items-center gap-3 py-3 text-left text-lg font-semibold text-mata transition-colors hover:bg-brisa"
                       >
                         {s.cultura ? (
-                          <PlantaIcone cultura={s.cultura} className="h-9" />
+                          <Sprout className={cn("size-6 shrink-0", COR_CULTURA[s.cultura])} aria-hidden="true" />
                         ) : (
-                          <CloudRain className="size-9" strokeWidth={1.5} aria-hidden="true" />
+                          <CloudRain className="size-6 shrink-0 text-cana" aria-hidden="true" />
                         )}
                         {s.texto}
                       </button>
@@ -315,7 +323,7 @@ export function Perguntas() {
             e.preventDefault();
             perguntar(rascunho, cultura);
           }}
-          className="border-t bg-white px-5 py-3 sm:px-8"
+          className="border-t bg-card px-5 py-3 sm:px-8"
         >
           <div className="mx-auto max-w-6xl space-y-2">
             <Aviso>{erro}</Aviso>
@@ -325,7 +333,7 @@ export function Perguntas() {
                 <select
                   value={cultura}
                   onChange={(e) => setCultura(e.target.value as Cultura | "")}
-                  className="h-12 w-full rounded-lg border border-input bg-white px-3"
+                  className="h-12 w-full rounded-lg border border-input bg-card px-3"
                 >
                   <option value="">Todas as culturas</option>
                   {LISTA_CULTURAS.map((c) => (
@@ -396,7 +404,7 @@ function Resposta({ texto, fontes, status }: { texto: string; fontes: Fonte[]; s
         )}
         {status === "generating" && (
           <p className="mt-3 flex items-end gap-2 text-muted-foreground">
-            <Brotando />
+            <Consultando />
             {texto ? "Escrevendo…" : fontes.length ? "Lendo os trechos encontrados…" : "Consultando…"}
           </p>
         )}

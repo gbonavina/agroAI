@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const CONTROLE =
-  "mt-1.5 h-11 w-full rounded-lg border border-input bg-white px-3 text-base font-normal focus-visible:outline-offset-0";
+  "mt-1.5 h-11 w-full rounded-lg border border-input bg-card px-3 text-base font-normal focus-visible:outline-offset-0";
 
 function Rotulo({ rotulo, dica, children }: { rotulo: string; dica?: string; children: ReactNode }) {
   return (

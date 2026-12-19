@@ -1,32 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Acervo } from "@/components/landing/acervo";
 import { ExemploResposta } from "@/components/landing/exemplo-resposta";
 import { PerguntasFrequentes } from "@/components/landing/perguntas-frequentes";
-import { PlanteAqui } from "@/components/landing/plante-aqui";
 import { SimuladorSafra } from "@/components/landing/simulador-safra";
 import { TalhaoVivo } from "@/components/landing/talhao-vivo";
 import { Topo } from "@/components/landing/topo";
 import { VoltarAoTopo } from "@/components/landing/voltar-ao-topo";
 import { Marca } from "@/components/marca";
-import { BorderBeam } from "@/components/ui/border-beam";
 import { buttonVariants } from "@/components/ui/button";
-import { Marquee } from "@/components/ui/marquee";
-import { NumberTicker } from "@/components/ui/number-ticker";
-import { TextAnimate } from "@/components/ui/text-animate";
 import { cn } from "@/lib/utils";
-
-const TITULO = "Sua lavoura no mapa, suas dúvidas com fonte";
-
-const NO_ACERVO = [
-  "Como secar a soja sem perder qualidade?",
-  "Que porta-enxerto usar na laranja Pera?",
-  "Como reduzir o enfezamento do milho?",
-  "Quanto fósforo a cana precisa no Cerrado?",
-  "Como irrigar o conilon no Cerrado?",
-  "Quais nematoides atacam a soja?",
-  "Como controlar a broca-da-cana com vespinha?",
-  "O que fazer contra a mosca-negra-dos-citros?",
-];
+import lavoura from "../../public/imagens/lavoura-brasnorte.webp";
+import painel from "../../public/imagens/painel-clima.webp";
+import painelCelular from "../../public/imagens/painel-clima-celular.webp";
 
 const PERGUNTAS = [
   {
@@ -43,7 +29,7 @@ const PERGUNTAS = [
   },
   {
     p: "As respostas levam em conta os meus talhões?",
-    r: "Ainda não. O mapa e as safras organizam a sua fazenda. Nas perguntas, você escolhe a cultura, e a busca fica só nas publicações dela.",
+    r: "Sim. Quando você cita um talhão, o assistente consulta a safra em andamento e a previsão do tempo no local. Textura, pH e fertilidade do solo ele não conhece.",
   },
   {
     p: "Quem vê os dados da minha fazenda?",
@@ -53,155 +39,162 @@ const PERGUNTAS = [
 
 const CREDITOS = [
   ["Satélite: Sentinel-2 cloudless 2016, EOX IT Services (contém dados Copernicus Sentinel modificados), CC BY 4.0", "https://s2maps.eu"],
-  ["Soja: Marcelo Camargo/Agência Brasil, CC BY 3.0 BR", "https://commons.wikimedia.org/wiki/File:SojaBrasnorte.jpg"],
+  ["Lavoura e soja: Marcelo Camargo/Agência Brasil, CC BY 3.0 BR", "https://commons.wikimedia.org/wiki/File:SojaBrasnorte.jpg"],
   ["Milho: Carlos Ebert, CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Corn_field_(16394545545).jpg"],
   ["Café: Bernard Gagnon, CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Coffee_berries_in_Hacienda_Guayabal,_Colombia.jpg"],
   ["Cana: José Reynaldo da Fonseca, CC BY 2.5", "https://commons.wikimedia.org/wiki/File:Faz_S_Sofia_canavial_090607_REFON.JPG"],
   ["Laranja: Zeynel Cebeci, CC BY-SA 3.0", "https://commons.wikimedia.org/wiki/File:Local_Orange_Variety_of_Kozan_-_Kozan_Yerli_Portakal_04.jpg"],
-  ["Solo: Carlos Alves, CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Canavial_..._-_panoramio.jpg"],
 ];
 
-const LARGURA = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-
-function Titulo({ children, className }: { children: string; className?: string }) {
-  return (
-    <TextAnimate
-      as="h2"
-      animation="blurInUp"
-      by="word"
-      once
-      duration={0.5}
-      className={cn("text-4xl font-bold tracking-tight sm:text-6xl", className)}
-    >
-      {children}
-    </TextAnimate>
-  );
-}
+const LARGURA = "mx-auto w-full max-w-[90rem] px-4 sm:px-8 lg:px-16";
+const TITULO = "text-secao font-bold";
 
 export default function Landing() {
   return (
     <>
       <Topo />
       <VoltarAoTopo />
-      <header className="relative flex flex-col bg-mata-funda text-white lg:min-h-[min(100svh,60rem)]">
+      <header className="escuro relative isolate flex min-h-[min(100svh,64rem)] flex-col justify-end overflow-hidden bg-mata-funda text-folha">
+        <Image
+          src={lavoura}
+          alt="Lavoura verde até o horizonte em Brasnorte, Mato Grosso, sob um céu de nuvens"
+          fill
+          preload
+          sizes="100vw"
+          className="-z-20 object-cover object-[62%_100%]"
+        />
+        {/* escurece o céu sob o menu e a lavoura sob o texto; o horizonte fica limpo */}
         <div
-          className={cn(
-            LARGURA,
-            "pointer-events-none relative z-10 flex flex-1 items-center bg-mata-funda pt-28 pb-10 lg:bg-transparent",
-          )}
-        >
-          <div className="pointer-events-auto max-w-[34rem]">
-            <h1 className="text-5xl leading-[1.02] font-bold tracking-tight sm:text-6xl lg:text-7xl">
-              {TITULO.split(" ").map((palavra, i) => (
-                <span key={i}>
-                  <span className="subir inline-block" style={{ animationDelay: `${0.15 + i * 0.09}s` }}>
-                    {palavra}
-                  </span>{" "}
-                </span>
-              ))}
-            </h1>
-            <p className="subir mt-6 max-w-[30rem] text-xl leading-relaxed" style={{ animationDelay: "0.95s" }}>
-              Desenhe os talhões sobre a imagem de satélite e registre as safras. Quando surgir uma dúvida, pergunte: a
-              resposta mostra a publicação da Embrapa e a página.
-            </p>
-            <div className="subir mt-8 flex flex-wrap gap-3" style={{ animationDelay: "1.1s" }}>
-              <Link href="/criar-conta" className={cn(buttonVariants({ variant: "ipe", size: "lg" }), "relative")}>
-                Criar conta
-                <BorderBeam size={50} duration={3} borderWidth={3} colorFrom="#fff" colorTo="#0c5a38" />
-              </Link>
-              <a
-                href="#exemplo"
-                className={cn(
-                  buttonVariants({ variant: "ghost", size: "lg" }),
-                  "border-white/50 hover:bg-white/15 hover:text-white",
-                )}
-              >
-                Ver uma resposta
-              </a>
-            </div>
+          aria-hidden="true"
+          className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,color-mix(in_srgb,var(--mata-funda)_72%,transparent),transparent_20%,transparent_46%,color-mix(in_srgb,var(--mata-funda)_38%,transparent)_56%,color-mix(in_srgb,var(--mata-funda)_48%,transparent)_86%,var(--mata-funda))]"
+        />
+        <div className={cn(LARGURA, "pt-40 pb-12")}>
+          <h1 className="max-w-[22ch] text-display font-bold">Sua lavoura no mapa, suas dúvidas com fonte</h1>
+          <p className="mt-5 max-w-[44ch] text-lead">
+            Desenhe talhões, registre safras e tire dúvidas em publicações da Embrapa.
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/criar-conta" className={buttonVariants({ variant: "ipe", size: "lg" })}>
+              Criar conta
+            </Link>
+            <a
+              href="#exemplo"
+              className={cn(
+                buttonVariants({ variant: "outline", size: "lg" }),
+                "border-folha/60 bg-transparent hover:bg-folha hover:text-mata",
+              )}
+            >
+              Ver uma resposta
+            </a>
           </div>
-        </div>
-
-        <div className="relative h-[32rem] lg:absolute lg:inset-0 lg:h-auto">
-          <TalhaoVivo />
-          {/* Só para o texto: escurece a esquerda, longe do talhão */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden bg-[linear-gradient(90deg,var(--mata-funda)_12%,color-mix(in_srgb,var(--mata-funda)_82%,transparent)_38%,transparent_62%)] lg:block"
-          />
         </div>
       </header>
 
       <main>
-        <section aria-label="Exemplos de perguntas que o acervo responde" className="bg-mata text-white">
-          <Marquee pauseOnHover className="py-5 [--duration:55s] [--gap:3rem]" repeat={2}>
-            {NO_ACERVO.map((p) => (
-              <span key={p} className="font-heading text-2xl font-semibold whitespace-nowrap transition-colors hover:text-ipe">
-                {p}
-              </span>
-            ))}
-          </Marquee>
+        <section className="escuro bg-mata-funda text-folha">
+          <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+            <div className="flex flex-col justify-center px-4 py-16 sm:px-8 lg:py-24 lg:pr-16 lg:pl-[max(4rem,calc((100vw-90rem)/2+4rem))]">
+              <h2 className={TITULO}>Desenhe o talhão sobre a imagem de satélite</h2>
+              <p className="mt-5 max-w-[42ch] text-lead">
+                A área em hectares sai na hora. Arraste os cantos deste talhão, no oeste da Bahia, e escolha a cultura.
+              </p>
+            </div>
+            <TalhaoVivo />
+          </div>
         </section>
 
-        <section id="exemplo" className={cn(LARGURA, "py-20 sm:py-28")}>
-          <Titulo className="max-w-[20ch]">Confira a resposta na própria publicação</Titulo>
-          <p className="mt-5 mb-10 max-w-[60ch] text-xl leading-relaxed text-muted-foreground">
-            Escolha uma pergunta. Os números no texto levam ao trecho usado, e de lá você abre o PDF na página certa.
-          </p>
+        <section id="exemplo" className={cn(LARGURA, "py-20 lg:py-36")}>
+          <div className="mb-10 grid gap-x-8 gap-y-4 lg:mb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+            <h2 className={TITULO}>Confira a resposta na própria publicação</h2>
+            <p className="max-w-[48ch] text-lead text-muted-foreground">
+              Os números no texto levam ao trecho usado, e de lá você abre o PDF na página certa.
+            </p>
+          </div>
           <ExemploResposta />
         </section>
 
-        <section id="acervo" className="bg-brisa">
-          <div className={cn(LARGURA, "py-20 sm:py-28")}>
-            <h2 className="text-4xl font-bold tracking-tight sm:text-6xl">
-              <NumberTicker value={25} startValue={1} /> publicações, cinco culturas
-            </h2>
-            <p className="mt-5 mb-10 max-w-[60ch] text-xl leading-relaxed">
-              A busca acontece só neste acervo, que vai de 2012 a 2026. Se a resposta não estiver nele, o AgroIA avisa que
-              não encontrou.
-            </p>
-            <Acervo />
+        <section id="clima" className="bg-brisa">
+          <div className={cn(LARGURA, "grid items-center gap-x-16 gap-y-10 py-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:py-30")}>
+            <div>
+              <h2 className={TITULO}>A previsão do tempo de cada fazenda</h2>
+              <p className="mt-5 max-w-[44ch] text-lead">
+                Chuva, máxima e mínima para 7 dias, no ponto onde estão os seus talhões.
+              </p>
+              <p className="mt-4 max-w-[44ch] text-lead">
+                O assistente consulta os mesmos dados. Pergunte se vai chover no talhão ou qual o melhor dia para pulverizar.
+              </p>
+            </div>
+            <Image
+              src={painel}
+              alt="Painel do AgroIA com a previsão de 7 dias de duas fazendas de exemplo"
+              sizes="(min-width: 1024px) 55vw, 100vw"
+              className="h-auto w-full max-sm:hidden"
+            />
+            <Image
+              src={painelCelular}
+              alt="Painel do AgroIA no celular com a previsão de 7 dias de uma fazenda de exemplo"
+              sizes="100vw"
+              className="h-auto w-full sm:hidden"
+            />
           </div>
         </section>
 
-        <section id="safras" className={cn(LARGURA, "py-20 sm:py-28")}>
-          <Titulo className="max-w-[22ch]">Cada talhão com sua safra, do plantio à colheita</Titulo>
-          <p className="mt-5 mb-10 max-w-[60ch] text-xl leading-relaxed text-muted-foreground">
-            Informe a cultura, o plantio e a previsão de colheita, e o calendário mostra quanto falta em cada talhão. Arraste
-            o controle para passar o tempo nesta fazenda de exemplo.
+        <section id="acervo" className={cn(LARGURA, "py-20 lg:py-36")}>
+          <h2 className={TITULO}>25 publicações, cinco culturas</h2>
+          <p className="mt-5 mb-10 max-w-[60ch] text-lead text-muted-foreground">
+            A busca acontece só neste acervo, de 2012 a 2026. Se a resposta não estiver nele, o AgroIA avisa.
           </p>
-          <SimuladorSafra />
+          <Acervo />
         </section>
 
-        <section className="border-t">
-          <div className={cn(LARGURA, "grid gap-10 py-20 sm:py-28 lg:grid-cols-[1fr_2fr]")}>
-            <Titulo>Antes de usar</Titulo>
-            <PerguntasFrequentes itens={PERGUNTAS} />
+        <section id="safras" className="escuro bg-mata text-folha">
+          <div className={cn(LARGURA, "py-20 lg:py-30")}>
+            <div className="mb-10 grid gap-x-8 gap-y-4 lg:mb-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+              <h2 className={TITULO}>Cada talhão com sua safra, do plantio à colheita</h2>
+              <p className="max-w-[48ch] text-lead">
+                O calendário mostra quanto falta em cada talhão. Arraste o controle nesta fazenda de exemplo.
+              </p>
+            </div>
+            <SimuladorSafra />
           </div>
         </section>
 
-        <PlanteAqui />
+        <section className={cn(LARGURA, "grid gap-x-8 gap-y-10 py-20 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] lg:py-36")}>
+          <h2 className={TITULO}>Antes de usar</h2>
+          <PerguntasFrequentes itens={PERGUNTAS} />
+        </section>
       </main>
 
-      <footer className="bg-mata-funda text-white">
-        <div className={cn(LARGURA, "grid gap-8 py-12 lg:grid-cols-[1fr_2fr]")}>
-          <Marca />
-          <div className="space-y-5 text-white/85">
-            <p className="max-w-[65ch]">
-              Projeto independente, sem vínculo com a Embrapa. As respostas são geradas por inteligência artificial e não
-              substituem a orientação de um agrônomo.
-            </p>
-            <details>
-              <summary className="cursor-pointer font-semibold">Créditos das imagens</summary>
-              <ul className="mt-3 space-y-1.5 text-sm">
-                {CREDITOS.map(([texto, url]) => (
-                  <li key={url}>
-                    <a href={url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{texto}</a>
-                  </li>
-                ))}
-                <li>As imagens foram recortadas e redimensionadas.</li>
-              </ul>
-            </details>
+      <footer className="escuro bg-mata-funda text-folha">
+        <div className={cn(LARGURA, "pt-20 pb-10 lg:pt-30")}>
+          <div className="flex flex-wrap items-end justify-between gap-x-12 gap-y-8">
+            <div>
+              <h2 className="max-w-[16ch] text-display font-bold">Comece pelo primeiro talhão</h2>
+              <p className="mt-5 text-lead">Para criar a conta, bastam e-mail e senha.</p>
+            </div>
+            <Link href="/criar-conta" className={buttonVariants({ variant: "ipe", size: "lg" })}>
+              Criar conta
+            </Link>
+          </div>
+          <div className="mt-20 grid gap-8 border-t border-folha/25 pt-8 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
+            <Marca />
+            <div className="space-y-5">
+              <p className="max-w-[65ch]">
+                Projeto independente, sem vínculo com a Embrapa. As respostas são geradas por inteligência artificial e não
+                substituem a orientação de um agrônomo.
+              </p>
+              <details data-credits>
+                <summary className="w-fit cursor-pointer font-semibold">Créditos das imagens</summary>
+                <ul className="mt-3 space-y-1.5 text-sm">
+                  {CREDITOS.map(([texto, url]) => (
+                    <li key={url}>
+                      <a href={url} target="_blank" rel="noreferrer" className="underline-offset-2 hover:underline">{texto}</a>
+                    </li>
+                  ))}
+                  <li>As imagens foram recortadas e redimensionadas.</li>
+                </ul>
+              </details>
+            </div>
           </div>
         </div>
       </footer>

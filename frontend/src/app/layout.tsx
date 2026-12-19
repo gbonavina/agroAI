@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible_Next, Gabarito } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 
-const titulo = Gabarito({ variable: "--fonte-titulo", subsets: ["latin"] });
+const titulo = Schibsted_Grotesk({ variable: "--fonte-titulo", subsets: ["latin"] });
 // Atkinson Hyperlegible: desenhada para leitura difícil, como celular sob sol forte
 const texto = Atkinson_Hyperlegible_Next({ variable: "--fonte-texto", subsets: ["latin"] });
 

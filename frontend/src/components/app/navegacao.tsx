@@ -26,7 +26,7 @@ function Itens({ atual }: { atual?: string }) {
         aria-current={ativo ? "page" : undefined}
         className={cn(
           "inline-flex h-12 items-center rounded-lg px-2.5 font-semibold max-sm:flex-col max-sm:justify-center max-sm:text-xs sm:h-11 sm:gap-2 sm:px-4",
-          ativo ? "bg-white text-mata" : "hover:bg-white/15",
+          ativo ? "bg-card text-mata" : "hover:bg-white/15",
         )}
       >
         <Icone className="size-5" aria-hidden="true" />

@@ -2,7 +2,6 @@
 
 import { Tabs } from "@base-ui/react/tabs";
 import Image, { type StaticImageData } from "next/image";
-import { PlantaIcone } from "@/components/planta";
 import { ACERVO } from "@/lib/acervo";
 import { CULTURAS, LISTA_CULTURAS, type Cultura } from "@/lib/tipos";
 import cafe from "../../../public/imagens/cafe.webp";
@@ -19,55 +18,54 @@ const FOTOS: Record<Cultura, { src: StaticImageData; alt: string }> = {
   laranja: { src: laranja, alt: "Laranjas maduras no pé" },
 };
 
+const PERGUNTAS: Record<Cultura, string[]> = {
+  soja: ["Como secar a soja sem perder qualidade?", "Quais nematoides atacam a soja?"],
+  milho: ["Como reduzir o enfezamento do milho?"],
+  cafe: ["Como irrigar o conilon no Cerrado?"],
+  cana: ["Quanto fósforo a cana precisa no Cerrado?", "Como controlar a broca-da-cana com vespinha?"],
+  laranja: ["Que porta-enxerto usar na laranja Pera?", "O que fazer contra a mosca-negra-dos-citros?"],
+};
+
 export function Acervo() {
   return (
     <Tabs.Root defaultValue="soja">
-      <Tabs.List aria-label="Culturas" className="relative z-0 flex w-fit max-w-full flex-wrap gap-1">
+      <Tabs.List aria-label="Culturas" className="flex overflow-x-auto border-b">
         {LISTA_CULTURAS.map((c) => (
           <Tabs.Tab
             key={c}
             value={c}
-            className="group flex cursor-pointer items-end gap-2 px-3 py-2 font-heading text-2xl font-bold transition-colors sm:px-5 sm:text-3xl"
+            className="-mb-px h-13 shrink-0 cursor-pointer border-b-3 border-transparent px-4 text-lg font-semibold text-muted-foreground transition-colors -outline-offset-4 hover:text-foreground data-[active]:border-mata data-[active]:text-mata sm:px-6 sm:text-xl"
           >
-            <PlantaIcone
-              cultura={c}
-              className="h-10 origin-bottom transition-transform duration-300 group-hover:scale-110 group-data-[active]:scale-125 max-sm:hidden"
-            />
             {CULTURAS[c]}
           </Tabs.Tab>
         ))}
-        {/* fundo amarelo que desliza até a aba escolhida */}
-        <Tabs.Indicator className="absolute top-0 left-0 -z-10 h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top) rounded-lg bg-ipe transition-all duration-400 ease-[cubic-bezier(.3,1.4,.5,1)]" />
       </Tabs.List>
       {LISTA_CULTURAS.map((c) => (
-        <Tabs.Panel key={c} value={c} className="mt-10 grid gap-10 outline-offset-8 lg:grid-cols-2 lg:gap-16">
-          <div className="group relative min-h-72 overflow-hidden rounded-lg sm:min-h-96">
-            <div className="revelar-foto absolute inset-0">
-              <Image
-                src={FOTOS[c].src}
-                alt={FOTOS[c].alt}
-                fill
-                sizes="(min-width: 1024px) 50vw, 100vw"
-                className="object-cover transition-transform duration-1000 group-hover:scale-108"
-              />
+        <Tabs.Panel key={c} value={c} className="mt-8 grid gap-8 outline-offset-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+          <div className="flex flex-col">
+            <div className="relative min-h-64 flex-1 overflow-hidden rounded-lg bg-brisa sm:min-h-80">
+              <Image src={FOTOS[c].src} alt={FOTOS[c].alt} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+            </div>
+            <div className="mt-5">
+              <p className="font-semibold">Perguntas que este acervo responde</p>
+              <ul className="mt-2 space-y-1 text-muted-foreground">
+                {PERGUNTAS[c].map((p) => <li key={p}>{p}</li>)}
+              </ul>
             </div>
           </div>
-          <ul className="divide-y divide-mata/20">
-            {ACERVO[c].map((p, i) => (
-              <li
-                key={p.url}
-                className="animate-in fade-in slide-in-from-right-8 fill-mode-both duration-500"
-                style={{ animationDelay: `${i * 70}ms` }}
-              >
+          <ul className="divide-y border-y">
+            {ACERVO[c].map((p) => (
+              <li key={p.url}>
                 <a
                   href={p.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="block rounded-lg py-4 transition-all duration-300 hover:bg-white hover:px-4"
+                  className="group grid gap-x-6 gap-y-1 py-5 sm:grid-cols-[4.5rem_minmax(0,1fr)]"
                 >
-                  <span className="block text-lg leading-snug font-semibold">{p.titulo}</span>
-                  <span className="mt-1 block text-muted-foreground">
-                    {p.unidade}, {p.ano}. {p.serie}
+                  <span className="font-heading text-xl font-semibold text-mata tabular-nums">{p.ano}</span>
+                  <span>
+                    <span className="block text-lg leading-snug font-semibold underline-offset-4 group-hover:underline">{p.titulo}</span>
+                    <span className="mt-1 block text-muted-foreground">{p.unidade}, {p.serie}</span>
                   </span>
                 </a>
               </li>

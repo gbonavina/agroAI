@@ -44,7 +44,7 @@ export function Fazendas() {
                   className="animate-in fade-in slide-in-from-bottom-3 fill-mode-both duration-500"
                   style={{ animationDelay: `${Math.min(i, 10) * 60}ms` }}
                 >
-                  <Link href={`/app/fazendas/${f.id}`} className="block px-2 py-5 transition-all hover:bg-brisa hover:pl-5">
+                  <Link href={`/app/fazendas/${f.id}`} className="block px-2 py-5 transition-colors hover:bg-brisa">
                     <span className="block font-heading text-2xl font-semibold">{f.name}</span>
                     <span className="text-muted-foreground">{f.municipality}, {f.state}</span>
                   </Link>

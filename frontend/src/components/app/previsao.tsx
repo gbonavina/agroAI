@@ -39,7 +39,7 @@ function Dia({ dia, hoje }: { dia: DiaPrevisto; hoje: boolean }) {
       </span>
       <span aria-hidden="true" className="contents">
         <span className="text-sm font-semibold">{hoje ? "Hoje" : diaDaSemana(dia.day, "short")}</span>
-        <Icone className={cn("my-1.5 size-7", chove ? "text-ring" : "text-milho")} strokeWidth={1.75} />
+        <Icone className={cn("my-1.5 size-7", chove ? "text-cana" : "text-milho")} strokeWidth={1.75} />
         <span className="font-semibold">{Math.round(dia.temp_max)}°</span>
         <span className="text-sm text-muted-foreground">{Math.round(dia.temp_min)}°</span>
         <span className={cn("mt-1 text-[0.6875rem] tracking-tight whitespace-nowrap sm:text-xs sm:tracking-normal", chove ? "font-semibold" : "text-muted-foreground")}>

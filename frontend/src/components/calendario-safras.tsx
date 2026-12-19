@@ -72,12 +72,12 @@ export function CalendarioSafras({
                   type="button"
                   aria-pressed={selecionada === l.id}
                   onClick={() => aoSelecionar(l.id)}
-                  className={cn("sticky left-0 z-10 cursor-pointer border-t bg-white px-2 py-2 text-left hover:bg-muted", destaque)}
+                  className={cn("sticky left-0 z-10 cursor-pointer border-t bg-card px-2 py-2 text-left hover:bg-muted", destaque)}
                 >
                   {nome}
                 </button>
               ) : (
-                <div className="sticky left-0 z-10 border-t bg-white py-2 pr-2">{nome}</div>
+                <div className="sticky left-0 z-10 border-t bg-card py-2 pr-2">{nome}</div>
               )}
               <div className={cn("relative border-t", destaque)}>
                 <span
@@ -107,7 +107,7 @@ export function CalendarioSafras({
                           fase === "planejada" && "opacity-55",
                         )}
                       />
-                      <span className="relative ml-1.5 truncate rounded bg-white px-1.5 text-sm font-semibold">
+                      <span className="relative ml-1.5 truncate rounded bg-card px-1.5 text-sm font-semibold">
                         {texto}
                       </span>
                     </div>

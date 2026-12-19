@@ -35,7 +35,7 @@ export function Inicio() {
           )}
 
           {!fazendas && !error && (
-            <div role="status" className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <div role="status" className="grid gap-5 lg:grid-cols-2">
               <span className="sr-only">Buscando suas fazendas…</span>
               {[0, 1].map((i) => (
                 <div key={i} className={cn("h-64 animate-pulse rounded-lg bg-muted", i > 0 && "max-lg:hidden")} />
@@ -55,9 +55,9 @@ export function Inicio() {
           )}
 
           {!!fazendas?.length && (
-            <ul className="grid gap-x-12 gap-y-8 lg:grid-cols-2">
+            <ul className="grid gap-5 lg:grid-cols-2">
               {fazendas.slice(0, NO_PAINEL).map((f) => (
-                <li key={f.id} className="min-w-0 border-t pt-5">
+                <li key={f.id} className="min-w-0 rounded-lg border bg-card p-4 sm:p-6">
                   <h2 className="text-2xl font-semibold">
                     <Link href={`/app/fazendas/${f.id}`} className="wrap-break-word hover:underline">{f.name}</Link>
                   </h2>

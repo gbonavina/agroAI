@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { Marca } from "@/components/marca";
 import { buttonVariants } from "@/components/ui/button";
-import { ScrollProgress } from "@/components/ui/scroll-progress";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -14,7 +13,7 @@ const LINKS = [
   ["#safras", "Safras"],
 ];
 
-/** Transparente sobre o herói; ganha fundo quando a página rola. */
+/** Transparente sobre a foto; ganha fundo quando a página rola. */
 export function Topo() {
   const { scrollY } = useScroll();
   const [rolou, setRolou] = useState(false);
@@ -23,11 +22,11 @@ export function Topo() {
   return (
     <div
       className={cn(
-        "fixed inset-x-0 top-0 z-50 text-white transition-all duration-300",
-        rolou ? "bg-mata py-2 shadow-lg" : "py-5",
+        "escuro fixed inset-x-0 top-0 z-50 text-folha transition-colors duration-200",
+        rolou && "bg-mata-funda",
       )}
     >
-      <nav className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-5 sm:px-8" aria-label="Principal">
+      <nav className="mx-auto flex h-18 w-full max-w-[90rem] items-center justify-between gap-4 px-4 sm:px-8 lg:px-16" aria-label="Principal">
         <a href="#" aria-label="AgroIA, voltar ao topo">
           <Marca />
         </a>
@@ -36,17 +35,19 @@ export function Topo() {
             <a
               key={href}
               href={href}
-              className="relative hidden px-3 py-2 font-semibold after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-ipe after:transition-transform after:duration-300 hover:after:scale-x-100 md:block"
+              className="hidden h-11 items-center px-3 font-semibold decoration-ipe decoration-2 underline-offset-8 hover:underline md:inline-flex"
             >
               {nome}
             </a>
           ))}
-          <Link href="/entrar" className={cn(buttonVariants(), "bg-white text-mata hover:bg-brisa")}>
+          <Link
+            href="/entrar"
+            className={cn(buttonVariants({ variant: "outline" }), "ml-2 border-folha/60 bg-transparent hover:bg-folha hover:text-mata")}
+          >
             Entrar
           </Link>
         </div>
       </nav>
-      <ScrollProgress className={cn("absolute top-auto bottom-0 transition-opacity", !rolou && "opacity-0")} />
     </div>
   );
 }

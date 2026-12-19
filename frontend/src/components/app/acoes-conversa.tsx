@@ -35,7 +35,7 @@ export function AcoesConversa({
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner align="end" sideOffset={4} className="z-50">
-            <Menu.Popup className="min-w-40 rounded-lg border bg-white p-1 shadow-lg outline-none">
+            <Menu.Popup className="min-w-40 rounded-lg border bg-card p-1 shadow-lg outline-none">
               <Menu.Item className={ITEM} onClick={() => setAberta("renomear")}>
                 <Pencil aria-hidden="true" /> Renomear
               </Menu.Item>

@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { PlantaIcone } from "@/components/planta";
 import { formatarHa } from "@/lib/geo";
 import { CULTURAS, LISTA_CULTURAS, type Cultura } from "@/lib/tipos";
 import fundo from "../../../public/imagens/talhoes-lem.webp";
@@ -24,11 +23,11 @@ const INICIAL: XY[] = [
 
 /** Cores vivas, para destacar as fileiras sobre a imagem de satélite. */
 const COR_PLANTIO: Record<Cultura, string> = {
-  soja: "#b7ec6a",
-  milho: "#ffe04d",
-  cafe: "#ff6b5e",
-  cana: "#6ff0bd",
-  laranja: "#ffa63d",
+  soja: "var(--soja-viva)",
+  milho: "var(--milho-viva)",
+  cafe: "var(--cafe-viva)",
+  cana: "var(--cana-viva)",
+  laranja: "var(--laranja-viva)",
 };
 
 const area = (p: XY[]) =>
@@ -66,7 +65,7 @@ export function TalhaoVivo() {
 
   function mover(i: number, x: number, y: number) {
     const novo = {
-      x: Math.min(LARGURA - 20, Math.max(480, x)),
+      x: Math.min(LARGURA - 20, Math.max(240, x)),
       y: Math.min(ALTURA - 130, Math.max(110, y)),
     };
     setCantos((atual) => {
@@ -83,14 +82,13 @@ export function TalhaoVivo() {
   const ha = formatarHa(area(cantos) * HA_POR_PX2);
 
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div className="aterrissar absolute inset-0">
+    <div className="flex h-full flex-col">
+      <div className="relative min-h-[24rem] flex-1 overflow-hidden sm:min-h-[30rem] lg:min-h-[36rem]">
         <Image
           src={fundo}
           alt="Imagem de satélite de talhões e pivôs de irrigação no oeste da Bahia"
           fill
-          preload
-          sizes="100vw"
+          sizes="(min-width: 1024px) 60vw, 100vw"
           className="object-cover object-right"
         />
         <svg
@@ -103,16 +101,14 @@ export function TalhaoVivo() {
         >
           <polygon
             points={cantos.map((c) => `${c.x},${c.y}`).join(" ")}
-            pathLength={1}
-            className="talhao-traco"
-            fill="#3b2415"
+            fill="var(--terra-mapa)"
             fillOpacity={0.45}
             stroke="var(--ipe)"
             strokeWidth={4}
             strokeLinejoin="round"
           />
 
-          <g className="talhao-detalhe">
+          <g>
             {/* a key refaz a entrada suave a cada cultura escolhida */}
             <path
               key={cultura}
@@ -126,13 +122,13 @@ export function TalhaoVivo() {
             />
           </g>
 
-          <g className="talhao-detalhe">
+          <g>
             <text
               x={centro.x}
               y={centro.y + 10}
               textAnchor="middle"
-              className="pointer-events-none fill-white font-heading text-[46px] font-bold lg:text-[34px]"
-              stroke="#021a10"
+              className="pointer-events-none fill-folha font-heading text-[46px] font-bold lg:text-[34px]"
+              stroke="var(--mata-funda)"
               strokeOpacity={0.75}
               strokeWidth={7}
               paintOrder="stroke"
@@ -144,8 +140,8 @@ export function TalhaoVivo() {
                 x={centro.x}
                 y={Math.min(...cantos.map((c) => c.y)) - 28}
                 textAnchor="middle"
-                className="pointer-events-none fill-white text-[32px] font-semibold lg:text-[20px]"
-                stroke="#021a10"
+                className="pointer-events-none fill-folha text-[32px] font-semibold lg:text-[20px]"
+                stroke="var(--mata-funda)"
                 strokeOpacity={0.6}
                 strokeWidth={5}
                 paintOrder="stroke"
@@ -162,7 +158,7 @@ export function TalhaoVivo() {
                   r={34}
                   fill="transparent"
                   style={{ touchAction: "none" }}
-                  className="peer cursor-grab outline-none active:cursor-grabbing"
+                  className="peer cursor-grab rounded-full active:cursor-grabbing"
                   tabIndex={0}
                   role="slider"
                   aria-label={`Canto ${i + 1}. Use as setas para mover.`}
@@ -187,7 +183,7 @@ export function TalhaoVivo() {
                   cy={c.y}
                   fill="var(--ipe)"
                   strokeWidth={4}
-                  className="pointer-events-none stroke-mata-funda transition-[r] [r:17px] peer-hover:[r:20px] peer-focus-visible:stroke-white lg:[r:11px] lg:peer-hover:[r:15px]"
+                  className="pointer-events-none stroke-mata-funda transition-[r] [r:17px] peer-hover:[r:20px] peer-focus-visible:[stroke-width:8] peer-focus-visible:stroke-folha lg:[r:11px] lg:peer-hover:[r:15px]"
                 />
               </g>
             ))}
@@ -195,20 +191,20 @@ export function TalhaoVivo() {
         </svg>
       </div>
 
-      <div
-        role="group"
-        aria-label="Escolha o que plantar no talhão"
-        className="talhao-detalhe absolute inset-x-3 bottom-4 z-20 flex justify-center gap-1.5 lg:right-8 lg:bottom-8 lg:left-auto lg:gap-2"
-      >
+      <div role="group" aria-label="Escolha o que plantar no talhão" className="grid grid-cols-5 bg-mata">
         {LISTA_CULTURAS.map((c) => (
           <button
             key={c}
             type="button"
             aria-pressed={cultura === c}
             onClick={() => setCultura(c)}
-            className="group flex w-16 cursor-pointer flex-col items-center gap-1 rounded-lg bg-white/90 pt-2 pb-1.5 text-sm font-semibold text-foreground transition-all hover:-translate-y-1 hover:bg-white aria-pressed:bg-ipe lg:w-20 lg:text-base"
+            className="flex h-13 cursor-pointer items-center justify-center gap-2 font-semibold transition-colors -outline-offset-4 hover:bg-folha/10 active:bg-folha/20 aria-pressed:bg-folha aria-pressed:text-mata max-sm:text-sm"
           >
-            <PlantaIcone cultura={c} className="h-10 origin-bottom transition-transform group-hover:scale-115 lg:h-12" />
+            <span
+              aria-hidden="true"
+              className="size-3 rounded-[2px] border border-mata-funda/40 max-sm:hidden"
+              style={{ background: COR_PLANTIO[c] }}
+            />
             {CULTURAS[c]}
           </button>
         ))}

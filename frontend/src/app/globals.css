@@ -1,3 +1,11 @@
+/* Hallmark · shape: photo, then the product at work · genre: editorial · theme: brand · redesign: full
+ * paper: oklch(98.6% 0.006 150) · accent: #ffc42e · display: Schibsted Grotesk · body: Atkinson Hyperlegible Next · hero: Ledge · nav: edge-aligned · footer: statement · signature: the soy field in Brasnorte carrying the headline
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · contrast: pass · fold: pass · draw: 64d7d1 (refused: the material asks for a photograph and the product) · v2.0.0 */
+/* Hallmark · pre-emit critique: P8 H8 E8 S8 R7 V8 · weakest: R, the phone gets its own capture of the panel */
+/* Hallmark · dropped https://commons.wikimedia.org/wiki/File:Canavial_..._-_panoramio.jpg · the soil photograph it credited left the page with the planting toy */
+/* Hallmark · waive 49a · exemplo-resposta.tsx and perguntas-frequentes.tsx · the controls are whole questions, kept word for word; they wrap on a phone */
+/* Hallmark · waive 26b · active: in button.tsx, talhao-vivo.tsx, exemplo-resposta.tsx · the states live on the components as Tailwind variants */
+/* Hallmark · waive 49b · CREDITOS in page.tsx · photo credits, worded as the licences require */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -12,7 +20,7 @@
   --color-mata: var(--mata);
   --color-mata-funda: var(--mata-funda);
   --color-ipe: var(--ipe);
-  --color-broto: var(--broto);
+  --color-folha: var(--folha);
   --color-brisa: var(--brisa);
   --color-soja: var(--soja);
   --color-milho: var(--milho);
@@ -35,6 +43,14 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  --text-display: clamp(2.5rem, 4.6vw + 1rem, 5.25rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-secao: clamp(2rem, 2.4vw + 1rem, 3.25rem);
+  --text-secao--line-height: 1.06;
+  --text-secao--letter-spacing: -0.025em;
+  --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.3125rem);
+  --text-lead--line-height: 1.5;
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -63,12 +79,11 @@
 }
 
 :root {
-  /* Verde-mata é a cor da marca. O ipê marca o que é do usuário: talhão desenhado e
-     ação principal. O broto só aparece sobre verde escuro. */
+  /* Verde-mata é a cor da marca e cobre as superfícies. O ipê é sinal: ação principal e
+     o que é do usuário no mapa. Nunca preenche uma área grande. */
   --mata: #0c5a38;
   --mata-funda: #04281a;
   --ipe: #ffc42e;
-  --broto: #8ee06a;
   --brisa: #e3f2e6;
 
   --soja: #55842c;
@@ -77,24 +92,36 @@
   --cana: #23827d;
   --laranja: #e06a12;
 
-  --background: #ffffff;
+  /* as mesmas culturas, claras o bastante para aparecer sobre a imagem de satélite */
+  --soja-viva: #b7ec6a;
+  --milho-viva: #ffe04d;
+  --cafe-viva: #ff8f85;
+  --cana-viva: #6ff0bd;
+  --laranja-viva: #ffa63d;
+  --terra-mapa: #3b2415;
+  --fundo-mapa: #2a3528;
+
+  --papel: oklch(98.6% 0.006 150);
+  --folha: oklch(99.6% 0.003 150);
+
+  --background: var(--papel);
   --foreground: #0b2318;
-  --card: #ffffff;
+  --card: var(--folha);
   --card-foreground: var(--foreground);
-  --popover: #ffffff;
+  --popover: var(--folha);
   --popover-foreground: var(--foreground);
   --primary: var(--mata);
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--folha);
   --secondary: var(--brisa);
   --secondary-foreground: var(--foreground);
-  --muted: #f1f8f2;
-  --muted-foreground: #48604f;
+  --muted: #eef6ef;
+  --muted-foreground: #425a49;
   --accent: var(--brisa);
   --accent-foreground: var(--foreground);
   --destructive: #b3261e;
-  --border: #cbdfd0;
-  --input: #84a08d;
-  --ring: #1f6fa8;
+  --border: #c9dccd;
+  --input: #74917e;
+  --ring: #1a7a4c;
   --radius: 0.5rem;
 }
 
@@ -106,14 +133,24 @@
     @apply font-sans;
     scroll-behavior: smooth;
     scroll-padding-top: 5rem;
+    overflow-x: clip;
+    scrollbar-color: var(--input) var(--papel);
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--ipe) 55%, transparent);
+    color: var(--foreground);
   }
   body {
     @apply bg-background text-foreground;
+    overflow-x: clip;
   }
   h1,
   h2,
   h3 {
-    @apply font-heading text-balance;
+    @apply font-heading;
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    min-width: 0;
   }
   :focus-visible {
     outline: 3px solid var(--ring);
@@ -136,73 +173,6 @@
 
 /* ---------- Movimento ---------- */
 
-/* Herói: a câmera desce até o talhão, que é traçado uma vez */
-@keyframes aterrissar {
-  from {
-    transform: scale(1.5) rotate(-4deg);
-    filter: blur(6px);
-  }
-  to {
-    transform: none;
-    filter: none;
-  }
-}
-@keyframes tracar {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes surgir {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes subir {
-  from {
-    opacity: 0;
-    transform: translateY(0.6em) rotate(2deg);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.aterrissar {
-  transform-origin: 68% 50%;
-  animation: aterrissar 2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.talhao-traco {
-  stroke-dasharray: 1;
-  animation: tracar 1.2s 1.3s ease-in-out both;
-}
-.talhao-detalhe {
-  animation: surgir 0.4s 2.3s both;
-}
-.subir {
-  animation: subir 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-/* Plantas: crescem a partir do chão e balançam com o vento */
-@keyframes vento {
-  from {
-    transform: rotate(-2.5deg);
-  }
-  to {
-    transform: rotate(2.5deg);
-  }
-}
-.vento {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: vento 2.4s ease-in-out infinite alternate;
-}
-
 /* Barra do calendário cresce do plantio para a colheita */
 @keyframes crescer-barra {
   from {
@@ -214,20 +184,6 @@
 }
 .crescer-barra {
   animation: crescer-barra 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-
-@keyframes revelar-foto {
-  from {
-    clip-path: inset(0 0 100% 0);
-    scale: 1.08;
-  }
-  to {
-    clip-path: inset(0);
-    scale: 1;
-  }
-}
-.revelar-foto {
-  animation: revelar-foto 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 /* Texto vindo do modelo e dos trechos das publicações */
@@ -268,7 +224,7 @@
 /* body: vence leaflet.css, que carrega depois */
 body .leaflet-container {
   font: inherit;
-  background: #2a3528;
+  background: var(--fundo-mapa);
 }
 .vertice {
   border-radius: 999px;
@@ -277,7 +233,7 @@ body .leaflet-container {
 }
 .vertice-meio {
   border-radius: 999px;
-  background: #fff;
+  background: var(--folha);
   border: 2px solid var(--mata-funda);
   opacity: 0.75;
 }
@@ -285,13 +241,40 @@ body .rotulo-talhao {
   background: none;
   border: 0;
   box-shadow: none;
-  color: #fff;
+  color: var(--folha);
   font-weight: 600;
-  text-shadow: 0 0 4px #000, 0 0 2px #000;
+  text-shadow: 0 0 4px var(--mata-funda), 0 0 2px var(--mata-funda);
 }
 body .rotulo-talhao::before {
   display: none;
 }
 body .leaflet-control-attribution {
   font-size: 0.75rem;
+}
+
+/* Sobre verde escuro, o foco precisa de outra cor para aparecer */
+.escuro :focus-visible {
+  outline-color: var(--ipe);
+}
+.escuro .claro :focus-visible {
+  outline-color: var(--ring);
+}
+
+/* Enquanto o assistente consulta: três traços, como linhas de plantio */
+@keyframes consultar {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.consultando > span {
+  animation: consultar 0.7s ease-in-out infinite alternate;
+}
+.consultando > span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+.consultando > span:nth-child(3) {
+  animation-delay: 0.4s;
 }

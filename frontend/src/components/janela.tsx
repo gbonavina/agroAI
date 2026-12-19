@@ -10,7 +10,7 @@ import { Button } from "./ui/button";
 
 const FUNDO = "fixed inset-0 z-[1000] bg-mata-funda/60 transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0";
 const CAIXA =
-  "fixed top-1/2 left-1/2 z-[1001] max-h-[90svh] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-white p-6 shadow-2xl transition-all duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0";
+  "fixed top-1/2 left-1/2 z-[1001] max-h-[90svh] w-[min(30rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-lg bg-card p-6 shadow-2xl transition-[opacity,scale] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0";
 
 /** Janela de formulário. Fica aberta enquanto `aberta`; o conteúdo é remontado a cada abertura. */
 export function Janela({
